@@ -559,6 +559,51 @@
   }
 
   /* ---------------- 1호대 초릿대 끝점 계산 (수면 입수점과 접선 일치) ---------------- */
+  /* 실제 대 치수(미터) ↔ 화면 곡선(베지어 t) 매핑.
+     1인칭 원근: 대 끝에서 d(m) 떨어진 점의 화면상 곡선 위치 = ln(1+k(d-d0)) / ln(1+k(L-d0)).
+     손에 가까운 부분은 길게, 멀리 있는 초릿대 쪽은 촘촘하게 보임 */
+  function makeRodMapper(p0, p1, p2, p3, spec) {
+    const N = 240;
+    const ts = new Float32Array(N + 1), ss = new Float32Array(N + 1);
+    const xs = new Float32Array(N + 1), ys = new Float32Array(N + 1);
+    xs[0] = p0.x; ys[0] = p0.y;
+    let total = 0;
+    for (let i = 1; i <= N; i++) {
+      const pt = cubicPt(p0, p1, p2, p3, i / N);
+      total += Math.hypot(pt.x - xs[i - 1], pt.y - ys[i - 1]);
+      ts[i] = i / N; ss[i] = total; xs[i] = pt.x; ys[i] = pt.y;
+    }
+    const L = spec.lengthM, d0 = spec.viewStartM, k = spec.perspK;
+    const den = Math.log(1 + k * (L - d0));
+    const sigma = (d) => d <= d0 ? 0 : clamp(Math.log(1 + k * (d - d0)) / den, 0, 1);
+    const depth = (d) => 1 + k * Math.max(0, d - d0);
+    // 실제 거리 d(m)에 해당하는 곡선 위 구간(lo~hi)과 보간 비율 — 이진 탐색
+    const seg = (d) => {
+      const target = sigma(d) * total;
+      let lo = 0, hi = N;
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ss[m] < target) lo = m; else hi = m; }
+      const span = ss[hi] - ss[lo];
+      return { lo, hi, k: span > 0 ? clamp((target - ss[lo]) / span, 0, 1) : 0 };
+    };
+    const tAt = (d) => { const g = seg(d); return lerp(ts[g.lo], ts[g.hi], g.k); };
+    // 실제 거리 d(m) 지점의 화면 좌표·접선(단위벡터)·베지어 t
+    const pointAt = (d) => {
+      const g = seg(d);
+      const tx0 = xs[g.hi] - xs[g.lo], ty0 = ys[g.hi] - ys[g.lo];
+      const tl = Math.max(0.001, Math.hypot(tx0, ty0));
+      return { x: lerp(xs[g.lo], xs[g.hi], g.k), y: lerp(ys[g.lo], ys[g.hi], g.k), tx: tx0 / tl, ty: ty0 / tl, t: lerp(ts[g.lo], ts[g.hi], g.k) };
+    };
+    const dAt = (t) => {
+      const f = clamp(t, 0, 1) * N, i = Math.min(N - 1, Math.floor(f));
+      const s = lerp(ss[i], ss[i + 1], f - i);
+      const sg = total > 0 ? s / total : 0;
+      return d0 + (Math.exp(sg * den) - 1) / k;
+    };
+    // 화면 두께 배율: 화면 맨 아래(d0) 지점의 블랭크 두께가 약 14px이 되도록 (손 쪽 그립이 릴과 실제 비율)
+    const wScale = 14 / lerp(spec.buttDiaMm, spec.tipDiaMm, d0 / L);
+    return { sigma, depth, tAt, dAt, pointAt, total, wScale };
+  }
+
   function computeRodGeometry(angleNorm, bendPos, tipDipPos, tremor, targetPt, isFighting) {
     const tipLiftNorm = isFighting ? clamp(game.rodLiftNorm || 0, 0, 1) : 0;
     const handleLift = isFighting ? clamp(game.rodHandleLift || tipLiftNorm, 0, 1) : 0;

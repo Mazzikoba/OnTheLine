@@ -1,5 +1,98 @@
 /* ON THE LINE · js/09-render-scene.js — 원본 메인 스크립트 4805~7085줄. 파일 번호 순서대로 로드됨(순서 변경 금지). */
 'use strict';
+  /* 실사 찌·바늘 스프라이트 (배경 제거된 사진) */
+  const TACKLE_IMG = {
+    float: Object.assign(new Image(), { decoding: 'async', src: './assets/img/float_real.webp' }),
+    hook: Object.assign(new Image(), { decoding: 'async', src: './assets/img/hook_real.webp' }),
+    floatCache: new Map()
+  };
+  const tackleReady = (img) => img.complete && img.naturalWidth > 0;
+  // 찌 스킨 색(윗부분) + 수중 굴절색을 입힌 찌 사진 (조합별 1회 생성 후 캐시)
+  function getFloatSprite(topTint, underwater) {
+    const img = TACKLE_IMG.float;
+    if (!topTint && !underwater) return img;
+    const key = (topTint || '') + '|' + (underwater ? 1 : 0);
+    let cv = TACKLE_IMG.floatCache.get(key);
+    if (cv) return cv;
+    cv = document.createElement('canvas');
+    cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+    const c = cv.getContext('2d');
+    c.drawImage(img, 0, 0);
+    if (topTint) {
+      c.globalCompositeOperation = 'color';
+      c.fillStyle = topTint;
+      c.fillRect(0, 0, cv.width, cv.height * 0.56); // 윗부분(주황 도장)만
+    }
+    if (underwater) {
+      c.globalCompositeOperation = 'source-atop';
+      c.fillStyle = 'rgba(7, 74, 88, 0.55)';
+      c.fillRect(0, 0, cv.width, cv.height);
+    }
+    c.globalCompositeOperation = 'destination-in';
+    c.drawImage(img, 0, 0);
+    TACKLE_IMG.floatCache.set(key, cv);
+    return cv;
+  }
+
+  /* 실사 낚싯대 텍스처 (가로로 미리 돌려둔 띠 이미지: x = 대 끝에서 멀어지는 방향, 위쪽 = 광원 쪽)
+     - rod_butt: 버트캡~릴시트~원대 하단 (0 ~ 약 0.98m), 1m당 BUTT_PPM px
+     - rod_blank: 카본 블랭크 반복 타일 */
+  const ROD_TEX = {
+    butt: Object.assign(new Image(), { decoding: 'async', src: './assets/img/rod_butt.webp' }),
+    blank: Object.assign(new Image(), { decoding: 'async', src: './assets/img/rod_blank.webp' }),
+    BUTT_PPM: 1623,        // 손잡이 이미지 1m당 픽셀
+    BUTT_ROD_W: 70.8,      // 손잡이 이미지의 그립 지름(px) = 원경(buttDiaMm)
+    BUTT_TINT_FROM: 0.78,  // 이 거리(m)부터는 블랭크 부분 → 스킨 색 입힘
+    BLANK_TUBE_W: 185,     // 블랭크 타일 속 대 지름(px)
+    tinted: new Map()
+  };
+  const rodTexReady = () => ROD_TEX.butt.complete && ROD_TEX.butt.naturalWidth > 0 && ROD_TEX.blank.complete && ROD_TEX.blank.naturalWidth > 0;
+  // 스킨 색을 카본 결 위에 입힌 텍스처 (스킨별로 한 번만 만들어 캐시)
+  function getTintedRodTex(img, tint, fromX) {
+    if (!tint) return img;
+    const key = img.src + '|' + tint + '|' + (fromX || 0);
+    let cv = ROD_TEX.tinted.get(key);
+    if (cv) return cv;
+    cv = document.createElement('canvas');
+    cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+    const c = cv.getContext('2d');
+    c.drawImage(img, 0, 0);
+    c.globalCompositeOperation = 'color';
+    c.fillStyle = tint;
+    c.fillRect(fromX || 0, 0, cv.width - (fromX || 0), cv.height);
+    c.globalCompositeOperation = 'destination-in';
+    c.drawImage(img, 0, 0);
+    ROD_TEX.tinted.set(key, cv);
+    return cv;
+  }
+
+  /* 릴 사진에 색 보정 필터를 한 번만 구워 캐시 (매 프레임 ctx.filter는 모바일에서 무거움) */
+  const _bakedReelCache = { img: null, key: null, canvas: null };
+  function getBakedReelSprite(img, filter, tint) {
+    if ((!filter || filter === 'none') && !tint) return img;
+    const c = _bakedReelCache;
+    const key = (filter || '') + '|' + (tint || '');
+    if (c.canvas && c.img === img && c.key === key) return c.canvas;
+    const cv = document.createElement('canvas');
+    cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+    const cx = cv.getContext('2d');
+    if (filter) cx.filter = filter;
+    cx.drawImage(img, 0, 0);
+    cx.filter = 'none';
+    if (tint) {
+      // 은색 금속 위에 아노다이징 색을 입힘 (밝기·질감은 사진 그대로)
+      cx.globalCompositeOperation = 'color';
+      cx.globalAlpha = 0.62;
+      cx.fillStyle = tint;
+      cx.fillRect(0, 0, cv.width, cv.height);
+      cx.globalAlpha = 1;
+      cx.globalCompositeOperation = 'destination-in';
+      cx.drawImage(img, 0, 0);
+    }
+    c.img = img; c.key = key; c.canvas = cv;
+    return cv;
+  }
+
   /* ---------------- 고급 비주얼 렌더링 파이프라인 ---------------- */
   function draw() {
     let sx = 0, sy = 0;
@@ -1194,6 +1287,24 @@
         ctx.globalAlpha = subVisibility;
       }
 
+      // 실사 구멍찌 사진 (스킨 색은 윗부분에 입힘, 물속 부분은 청록 굴절색)
+      if (tackleReady(TACKLE_IMG.float)) {
+        const fp = (window.__getFloatPalette ? window.__getFloatPalette() : null);
+        const topTint = (fp && fp.tier >= 1 && fp.top) ? fp.top[1] : null;
+        const spr = getFloatSprite(topTint, isUnderwaterPart);
+        const fh = ry * 2.06;
+        const fw = fh * (TACKLE_IMG.float.naturalWidth / TACKLE_IMG.float.naturalHeight);
+        ctx.drawImage(spr, -fw / 2, -ry * 1.02, fw, fh);
+        if (isUnderwaterPart) {
+          const shimmerY = Math.sin(game.time * 8.5) * ry * 0.28;
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.fillStyle = `rgba(125, 211, 252, ${(0.16 * subVisibility).toFixed(3)})`;
+          ctx.fillRect(-fw * 0.42, shimmerY - 1.0 * sc, fw * 0.84, 1.8 * sc);
+        }
+        ctx.restore();
+        return;
+      }
+
       // 유선형 도토리 구멍찌 실루엣 패스 (넓은 윗어깨 + 날렵한 하단 테이퍼)
       ctx.beginPath();
       ctx.moveTo(0, -ry);
@@ -1701,6 +1812,14 @@
       ctx.save();
       ctx.translate(fpMouthNow.x, fpMouthNow.y);
       ctx.rotate(hAng);
+      if (tackleReady(TACKLE_IMG.hook)) {
+        // 실사 감성돔 바늘: 바늘귀가 초릿대 쪽(+x), 굽은 허리가 입술에 걸림
+        const hi = TACKLE_IMG.hook;
+        const hh = 14.2, hw = hh * hi.naturalWidth / hi.naturalHeight;
+        ctx.rotate(Math.PI / 2);
+        ctx.drawImage(hi, -0.79 * hw, -6.2 - 0.329 * hh, hw, hh);
+        ctx.restore();
+      } else {
       // 윗입술 안쪽을 물고 있는 미세 만곡 바늘 허리
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.92)';
       ctx.lineWidth = 1.5;
@@ -1720,6 +1839,7 @@
       ctx.arc(6.6, 0, 1.45, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
+      }
     }
   }
 
@@ -1729,9 +1849,13 @@
     // 1) 고해상도 낚싯대 커브 샘플링 (실사 카본 1호대 테이퍼 & 입체 법선 계산)
     const steps = 48;
     const pts = [];
+    // 실제 대 치수(미터) → 화면 곡선 위치 매핑 (1인칭 원근: 손 쪽은 길게, 초릿대 쪽은 촘촘하게)
+    const rodSpecM = getActiveRod();
+    const RM = makeRodMapper(p0, p1, p2, p3, rodSpecM);
+    const gripT = RM.tAt(rodSpecM.gripEndM);
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
-      pts.push({ t, ...cubicPt(p0, p1, p2, p3, t) });
+      pts.push({ t, d: RM.dAt(t), ...cubicPt(p0, p1, p2, p3, t) });
     }
     for (let i = 0; i <= steps; i++) {
       const a = pts[Math.max(0, i - 1)];
@@ -1744,16 +1868,13 @@
       // 화면 좌상단(새벽 광원 방향) 법선 벡터
       pts[i].nx = -pts[i].ty;
       pts[i].ny = pts[i].tx;
-      // 실제 1호대(5.3m) 2단 테이퍼: 손잡이~허리는 탄탄하고, 초릿대(t>0.65)는 날렵하게 가늘어짐
-      const t = pts[i].t;
-      let w = lerp(10.6, 0.68, Math.pow(t, 0.78));
-      if (t > 0.65) {
-        const tipK = (t - 0.65) / 0.35;
-        w *= lerp(1.0, 0.72, tipK * tipK);
-      }
-      if (t < 0.185) {
-        // 포어그립/릴시트 부근 부드러운 볼륨감
-        const gripProfile = Math.sin(clamp((t - 0.02) / 0.165, 0, 1) * Math.PI);
+      // 실제 1호대 테이퍼(원경 → 선경 mm)를 원근 깊이로 나눈 화면 두께
+      const d = pts[i].d;
+      const dia = lerp(rodSpecM.buttDiaMm, rodSpecM.tipDiaMm, d / rodSpecM.lengthM);
+      let w = Math.max(0.68, RM.wScale * dia / Math.pow(RM.depth(d), 0.85));
+      if (d < rodSpecM.gripEndM) {
+        // 손잡이/릴시트 부근 부드러운 볼륨감
+        const gripProfile = Math.sin(clamp((d - rodSpecM.viewStartM) / (rodSpecM.gripEndM - rodSpecM.viewStartM), 0, 1) * Math.PI);
         w += 2.6 * gripProfile;
       }
       pts[i].w = w;
@@ -1823,7 +1944,7 @@
     // 6) 실사 플래그십 갯바위 LB 릴: 하단 손잡이 릴시트(t=0.095)에 밀착 장착
     const rodSpec = getActiveRod();
     const reelSpec = getActiveReel();
-    const seatT = rodSpec.reelSeatT;
+    const seatT = RM.tAt(rodSpec.reelSeatM);
     const reelPt = cubicPt(p0, p1, p2, p3, seatT);
     const reelPtAhead = cubicPt(p0, p1, p2, p3, seatT + 0.03);
     const rodTanAng = Math.atan2(reelPtAhead.y - reelPt.y, reelPtAhead.x - reelPt.x);
@@ -1832,14 +1953,15 @@
     const RT = TUNING.rod;
     // 릴시트는 낚싯대 각도를 그대로 따름 (캐스팅 순간에도 한 몸)
     const seatRot = rawSeatRot;
-    // 1인칭 시점: 릴은 대 밑에 매달린 뒷모습(스풀은 바다 쪽, 핸들은 왼쪽). 대가 향하는 방향과 완전히 같은 각도로 회전
+    // 릴: 릴풋이 릴시트에 붙고 몸통은 대 왼쪽 아래로, 스풀은 초릿대 쪽을 향함. 대가 향하는 방향과 같은 각도로 회전
     const reelRot = seatRot;
     // 대를 들어 올린 정도(파이팅 중 들기 + 캐스팅 때 뒤로 젖힘) → 릴 앞부분(스풀 쪽)도 같은 만큼 들림
     const rodRaise = (isFighting
       ? clamp((game.rodLiftNorm || 0) * 0.7 + (game.rodHandleLift || 0) * 0.5, 0, 1)
       : clamp(game.castCharge || 0, 0, 1) * 0.8);
-    // 앞이 들리면 뒷부분이 아래·앞으로 내려와 몸통이 세로로 늘어나 보임 (릴풋 기준)
-    const reelPitchScale = 1 + rodRaise * 0.32;
+    // 앞(스풀 쪽)이 들리는 만큼 릴풋을 축으로 대 쪽으로 살짝 젖혀짐
+    // + 릴 장착 기본 기울기(릴풋 기준 회전)
+    const reelPitchRot = rodRaise * 0.16 + (reelSpec.tiltDeg || 0) * Math.PI / 180;
 
     const reelX = reelPt.x;
     const reelY = reelPt.y;
@@ -1849,38 +1971,27 @@
       ? rDrawH * (rImg.naturalWidth / rImg.naturalHeight)
       : 64;
 
+    // 원줄 출구 = 스풀 앞 라인롤러 지점
     const spoolLocalX = (reelSpec.spoolXRatio - reelSpec.footXRatio) * rDrawW;
-    // 스풀은 릴 앞쪽에 있어 앞이 들릴수록 릴풋(대) 쪽으로 붙어 올라감
-    const spoolLocalY = (reelSpec.spoolYRatio - reelSpec.footYRatio) * rDrawH * (1 - rodRaise * 0.45);
-    const cosR = Math.cos(reelRot);
-    const sinR = Math.sin(reelRot);
+    const spoolLocalY = (reelSpec.spoolYRatio - reelSpec.footYRatio) * rDrawH;
+    const cosR = Math.cos(reelRot + reelPitchRot);
+    const sinR = Math.sin(reelRot + reelPitchRot);
     const spoolWorldX = reelX + spoolLocalX * cosR - spoolLocalY * sinR;
     const spoolWorldY = reelY + spoolLocalX * sinR + spoolLocalY * cosR;
 
     // 가이드 배치: 곡선 수식 비율이 아니라 '실제 대 길이'를 따라 배치 (휘어도 간격 유지, 초릿대 쪽이 촘촘)
-    const guideTs = [0.27, 0.36, 0.45, 0.535, 0.615, 0.69, 0.76, 0.825, 0.885, 0.94, 1.0];
+    // 가이드 위치: 대 끝(버트)에서의 실제 거리(m) — gt는 전장 대비 비율(크기·굵기 보간용)
+    const guideTs = rodSpec.guidesM.map(m => m / rodSpec.lengthM);
     // 가이드별 단면 회전각(도): 낚싯대 단면 원을 기준으로 매달린 위치를 오른쪽으로 돌림 (1번 → 11번)
     const GUIDE_ROLL_DEG = [42, 35, 28, 21, 14, 7, 0, 0, 0, 0, 0];
-    const dense = [];
-    let denseLen = 0;
-    for (let i = 0; i <= 240; i++) {
-      const dp = cubicPt(p0, p1, p2, p3, i / 240);
-      if (i > 0) denseLen += Math.hypot(dp.x - dense[i - 1].x, dp.y - dense[i - 1].y);
-      dense.push({ x: dp.x, y: dp.y, t: i / 240, s: denseLen });
-    }
-    // 릴시트 위치(seatT)부터 초릿대 끝까지를 실제 길이 비율로 나눠 가이드 지점 계산
-    const seatIdx = Math.round(seatT * 240);
-    const seatS = dense[seatIdx].s;
+    // 가이드 링 반지름·다리 높이(1번 → 11번): 릴 쪽 1번이 크고 높으며 원줄이 완만한 원뿔로 모임
+    const GUIDE_RING = [7.4, 6.0, 4.9, 4.0, 3.3, 2.8, 2.4, 2.05, 1.75, 1.5, 1.25];
+    const GUIDE_STAND = [17.0, 13.5, 10.8, 8.6, 6.9, 5.6, 4.6, 3.8, 3.1, 2.6, 2.4];
+    // 실제 거리(m) → 원근 곡선 위 지점 (대 매퍼의 길이 표 재사용, 프레임당 추가 샘플링 없음)
     function pointAtLenFrac(frac) {
-      const target = lerp(seatS, denseLen, clamp((frac - seatT) / (1 - seatT), 0, 1));
-      let i = seatIdx;
-      while (i < 240 && dense[i + 1].s < target) i++;
-      const A = dense[i], B = dense[Math.min(240, i + 1)];
-      const k = B.s > A.s ? (target - A.s) / (B.s - A.s) : 0;
-      const tx0 = B.x - A.x, ty0 = B.y - A.y, tl = Math.max(0.001, Math.hypot(tx0, ty0));
-      const tParam = lerp(A.t, B.t, k);
-      const w = pts[clamp(Math.round(tParam * steps), 0, steps)].w;
-      return { x: lerp(A.x, B.x, k), y: lerp(A.y, B.y, k), tx: tx0 / tl, ty: ty0 / tl, w, t: tParam };
+      const gp = RM.pointAt(frac * rodSpec.lengthM);
+      gp.w = pts[clamp(Math.round(gp.t * steps), 0, steps)].w;
+      return gp;
     }
     const guidePts = [];
     const guideBase = [];
@@ -1898,24 +2009,26 @@
       const rhx = hx * Math.cos(roll) - hy * Math.sin(roll);
       const rhy = hx * Math.sin(roll) + hy * Math.cos(roll);
       hx = rhx; hy = rhy;
-      const standOff = gp.w * 0.5 + lerp(11.5, 2.4, Math.pow(gt, 0.8)) * lerp(0.55, 1.0, clamp(hlen, 0, 1));
+      const standOff = gp.w * 0.5 + (GUIDE_STAND[g] || 2.4) * lerp(0.55, 1.0, clamp(hlen, 0, 1));
       const isTipTop = gt >= 0.999;
       const gx = isTipTop ? gp.x + hx * (gp.w * 0.5 + 0.8) : gp.x + hx * standOff;
       const gy = isTipTop ? gp.y + hy * (gp.w * 0.5 + 0.8) : gp.y + hy * standOff;
       guidePts.push({ x: gx, y: gy });
       guideBase.push(gp);
+      const legR = (GUIDE_RING[g] || 2) * 0.9;
+      const legEx = gx - hx * legR, legEy = gy - hy * legR;
       if (!isTipTop) {
         ctx.strokeStyle = '#334155';
-        ctx.lineWidth = lerp(2.1, 0.9, gt);
+        ctx.lineWidth = lerp(2.6, 0.9, gt);
         ctx.beginPath();
         ctx.moveTo(gp.x - gp.tx * lerp(3.2, 0.8, gt), gp.y - gp.ty * lerp(3.2, 0.8, gt));
-        ctx.lineTo(gx, gy);
+        ctx.lineTo(legEx, legEy);
         ctx.stroke();
         ctx.strokeStyle = 'rgba(203, 213, 225, 0.72)';
         ctx.lineWidth = lerp(0.95, 0.45, gt);
         ctx.beginPath();
         ctx.moveTo(gp.x - gp.tx * lerp(2.2, 0.5, gt), gp.y - gp.ty * lerp(2.2, 0.5, gt));
-        ctx.lineTo(gx, gy);
+        ctx.lineTo(legEx, legEy);
         ctx.stroke();
       }
     }
@@ -1939,7 +2052,7 @@
       const gp = guideBase[g];
       const gx = guidePts[g].x;
       const gy = guidePts[g].y;
-      const ringR = lerp(6.2, 1.25, Math.pow(gt, 0.62));
+      const ringR = GUIDE_RING[g] || lerp(6.2, 1.25, Math.pow(gt, 0.62));
       const ringAng = Math.atan2(gp.ty, gp.tx);
       ctx.save();
       ctx.translate(gx, gy);
@@ -1965,8 +2078,7 @@
     if (REAL_ASSETS.reelReady) {
       ctx.save();
       ctx.translate(reelX, reelY);
-      ctx.rotate(reelRot);
-      ctx.scale(1, reelPitchScale);
+      ctx.rotate(reelRot + reelPitchRot);
       const reelJolt = game.dragSlipping ? Math.sin(game.time * 68) * 0.85 : 0;
       const drawX = -reelSpec.footXRatio * rDrawW - 1.2;
       const drawY = -reelSpec.footYRatio * rDrawH + reelJolt;
@@ -1976,16 +2088,15 @@
       };
       ctx.save();
       ctx.shadowBlur = 0;
-      if (rlPal.filter) ctx.filter = rlPal.filter;
-      ctx.drawImage(rImg, drawX, drawY, rDrawW, rDrawH);
+      ctx.drawImage(getBakedReelSprite(rImg, rlPal.filter, rlPal.texTint), drawX, drawY, rDrawW, rDrawH);
       ctx.filter = 'none';
       ctx.shadowBlur = 0;
       // 실사 릴 사진에는 금속 반사광이 이미 들어 있어 별도 덧그림 없음
       ctx.restore();
 
       if (game.reelPower > 0.08 || game.dragSlipping) {
-        const glintY = drawY + rDrawH * (reelSpec.spoolYRatio + 0.10 + 0.08 * Math.sin(game.reelSpin * 1.4));
-        const glintX = drawX + rDrawW * reelSpec.spoolXRatio;
+        const glintY = drawY + rDrawH * ((reelSpec.spoolCenterYRatio ?? reelSpec.spoolYRatio) + 0.06 + 0.06 * Math.sin(game.reelSpin * 1.4));
+        const glintX = drawX + rDrawW * (reelSpec.spoolCenterXRatio ?? reelSpec.spoolXRatio);
         const gRgb = rlPal.glintRgb || '255, 255, 255';
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
@@ -2022,11 +2133,69 @@
       ferrule: ['#475569', '#94a3b8', '#1e293b']
     };
 
-    // 3-b) 원통형 3D 음영 블랭크 (플래그십 카본 + EVA 그립 질감)
-    for (let i = 1; i <= steps; i++) {
+    // 3-b') 실사 텍스처 블랭크: 실측 거리(m)에 맞춰 손잡이 사진 → 카본 블랭크 타일을 곡선을 따라 입힘
+    const useRodTex = rodTexReady();
+    if (useRodTex) {
+      const T = ROD_TEX;
+      const tint = rPal.texTint || null;
+      const buttImg = getTintedRodTex(T.butt, tint, Math.round(T.BUTT_TINT_FROM * T.BUTT_PPM));
+      const blankImg = getTintedRodTex(T.blank, tint, 0);
+      const bh = T.butt.naturalHeight, bw = T.butt.naturalWidth;
+      const kh = T.blank.naturalHeight, kw = T.blank.naturalWidth;
+      const buttEndM = bw / T.BUTT_PPM;
+      // 이미지 1px → 화면 px (원근 깊이 반영): 그립 지름 BUTT_ROD_W px = 원경
+      const scrPerImg = (d) => (RM.wScale * rodSpecM.buttDiaMm / Math.pow(RM.depth(d), 0.85)) / T.BUTT_ROD_W;
+      let blankU = 0; // 블랭크 타일 진행 위치(px)
+      for (let i = 1; i <= steps; i++) {
+        const a = pts[i - 1], b = pts[i];
+        const segLen = Math.hypot(b.x - a.x, b.y - a.y);
+        if (segLen < 0.01) continue;
+        const ang = Math.atan2(b.y - a.y, b.x - a.x);
+        const dm = (a.d + b.d) * 0.5;
+        ctx.save();
+        ctx.translate(a.x, a.y);
+        ctx.rotate(ang);
+        if (a.d < buttEndM) {
+          const sx0 = clamp(a.d * T.BUTT_PPM, 0, bw - 1);
+          const sx1 = clamp(b.d * T.BUTT_PPM, sx0 + 0.5, bw);
+          const dh = bh * scrPerImg(dm);
+          ctx.drawImage(buttImg, sx0, 0, sx1 - sx0, bh, -0.3, -dh / 2, segLen + 0.6, dh);
+        } else {
+          // 블랭크: 실제 테이퍼 굵기, 타일 결은 화면 굵기에 비례해 이어 붙임
+          const wReal = Math.max(0.6, (a.w + b.w) * 0.5);
+          const dh = wReal * (kh / T.BLANK_TUBE_W);
+          const srcLen = segLen * (kh / dh);
+          let u = blankU % kw;
+          if (u + srcLen <= kw) {
+            ctx.drawImage(blankImg, u, 0, Math.max(0.5, srcLen), kh, -0.3, -dh / 2, segLen + 0.6, dh);
+          } else {
+            const first = kw - u, f = first / srcLen;
+            ctx.drawImage(blankImg, u, 0, first, kh, -0.3, -dh / 2, segLen * f + 0.3, dh);
+            ctx.drawImage(blankImg, 0, 0, Math.max(0.5, srcLen - first), kh, segLen * f - 0.3, -dh / 2, segLen * (1 - f) + 0.6, dh);
+          }
+          blankU += srcLen;
+        }
+        ctx.restore();
+      }
+      // 반대편 수면 반사 림라이트만 살짝 (사진 자체 광택 유지)
+      ctx.strokeStyle = rPal.rim;
+      for (let i = 1; i <= steps; i++) {
+        const a = pts[i - 1], b = pts[i];
+        if (b.t > 0.80) break;
+        const w = (a.w + b.w) * 0.5;
+        ctx.lineWidth = Math.max(0.4, w * 0.08);
+        ctx.beginPath();
+        ctx.moveTo(a.x - a.nx * w * 0.42, a.y - a.ny * w * 0.42);
+        ctx.lineTo(b.x - b.nx * w * 0.42, b.y - b.ny * w * 0.42);
+        ctx.stroke();
+      }
+    }
+
+    // 3-b) 원통형 3D 음영 블랭크 (플래그십 카본 + EVA 그립 질감) — 텍스처가 없을 때 대체
+    for (let i = 1; i <= (useRodTex ? 0 : steps); i++) {
       const a = pts[i - 1], b = pts[i];
       const t = b.t;
-      const isGrip = (t <= 0.185);
+      const isGrip = (t <= gripT);
       const w = (a.w + b.w) * 0.5;
 
       // 베이스 다크 코어
@@ -2047,7 +2216,7 @@
       ctx.stroke();
 
       // 고급 티어 메탈릭 마블링 / 프리즘 펄 레이어 (티어 1+)
-      if (!isGrip && rPal.marbling && t > 0.19 && t < 0.86) {
+      if (!isGrip && rPal.marbling && t > gripT + 0.005 && t < 0.86) {
         const waveM = 0.55 + 0.45 * Math.sin(t * 26 - (game.time || 0) * (rPal.prism ? 2.4 : 1.1));
         ctx.strokeStyle = rPal.prism
           ? (i % 2 === 0 ? `rgba(245, 208, 130, ${(0.28 * waveM).toFixed(3)})` : `rgba(192, 132, 252, ${(0.34 * waveM).toFixed(3)})`)
@@ -2094,7 +2263,7 @@
       }
 
       // 하단~중단 미세 카본 X-랩 크로스 패턴 (티어 1+ 더블 크로스 직조)
-      if (t > 0.195 && t < (rPal.xwrapDouble ? 0.72 : 0.62) && i % 2 === 0) {
+      if (t > gripT + 0.01 && t < (rPal.xwrapDouble ? 0.72 : 0.62) && i % 2 === 0) {
         const half = w * 0.44;
         ctx.strokeStyle = rPal.xwrap;
         ctx.lineWidth = rPal.xwrapDouble ? 1.05 : 0.75;
@@ -2131,11 +2300,13 @@
       ctx.fillRect(-halfLen, -r, halfLen * 2, r * 2);
       ctx.restore();
     };
-    drawMetalBand(0.185, 3.0, rPal.band1[0], rPal.band1[1]);
-    drawMetalBand(0.172, 1.4, rPal.band2[0], rPal.band2[1]);
+    if (!useRodTex) {
+      drawMetalBand(gripT, 3.0, rPal.band1[0], rPal.band1[1]);
+      drawMetalBand(RM.tAt(rodSpecM.gripEndM - 0.05), 1.4, rPal.band2[0], rPal.band2[1]);
+    }
 
     // 4) 중간중간 마디(조인트) 메탈 페룰 + 자연스럽게 빛나는 광섬유 밴드
-    const jointTs = [0.24, 0.44, 0.64, 0.82];
+    const jointTs = rodSpecM.jointsM.map(m => RM.tAt(m));
     for (let j = 0; j < jointTs.length; j++) {
       const jt = jointTs[j];
       const idx = clamp(Math.round(jt * steps), 2, steps - 2);
@@ -2143,7 +2314,8 @@
       const ang = Math.atan2(p.ty, p.tx);
       const w = p.w;
       const r = w * 0.56;
-      const bandLen = lerp(6.8, 3.6, jt);
+      // 실사 텍스처일 때는 실제 이음새처럼 얇은 건메탈 립 + 가는 발광 슬릿만
+      const bandLen = lerp(6.8, 3.6, rodSpecM.jointsM[j] / rodSpecM.lengthM) * (useRodTex ? 0.42 : 1);
 
       // 마디마다 순차적으로 흐르는 미세 파동 (하단 -> 초릿대 방향)
       const travelWave = 0.72 + 0.28 * Math.sin(game.time * waveSpeed - j * 1.15);
@@ -2170,20 +2342,23 @@
 
       // 보강 페룰 본체 (낚싯대 스킨 연동)
       const metalGrad = ctx.createLinearGradient(0, -r, 0, r);
-      metalGrad.addColorStop(0, rPal.ferrule[0]);
-      metalGrad.addColorStop(0.32, rPal.ferrule[1]);
-      metalGrad.addColorStop(0.62, rPal.ferrule[2]);
+      const fer = useRodTex ? ['#3a3f47', '#9aa1ab', '#1a1d22'] : rPal.ferrule;
+      metalGrad.addColorStop(0, fer[0]);
+      metalGrad.addColorStop(0.32, fer[1]);
+      metalGrad.addColorStop(0.62, fer[2]);
       metalGrad.addColorStop(1, '#090e16');
       ctx.fillStyle = metalGrad;
       ctx.fillRect(-bandLen, -r, bandLen * 2, r * 2);
 
       // 양끝 샴페인 골드 얇은 금속 링
-      ctx.fillStyle = 'rgba(218, 186, 114, 0.85)';
-      ctx.fillRect(-bandLen, -r, 1.15, r * 2);
-      ctx.fillRect(bandLen - 1.15, -r, 1.15, r * 2);
+      if (!useRodTex) {
+        ctx.fillStyle = 'rgba(218, 186, 114, 0.85)';
+        ctx.fillRect(-bandLen, -r, 1.15, r * 2);
+        ctx.fillRect(bandLen - 1.15, -r, 1.15, r * 2);
+      }
 
       // 중앙 광섬유 발광 링 (어두운 틈새에서 자연스럽게 배어 나오는 입체 발광)
-      const slitW = Math.max(1.8, bandLen * 0.68);
+      const slitW = useRodTex ? Math.max(0.9, bandLen * 0.5) : Math.max(1.8, bandLen * 0.68);
       const slitGrad = ctx.createLinearGradient(0, -r, 0, r);
       slitGrad.addColorStop(0, rgbaStr(glowRgb, localGlow * 0.55));
       slitGrad.addColorStop(0.35, `rgba(255, 255, 255, ${(0.45 + localGlow * 0.52).toFixed(3)})`);
@@ -2236,7 +2411,9 @@
     }
 
     // 프리미엄 아노다이징 릴시트 + 실사 LB 릴 정방향 체결 (베이스 -> 릴풋 안착 -> 상하단 고정 후드 덮음)
+    // 실사 손잡이 텍스처에는 릴시트·후드가 이미 있으므로 그릴 때만 코드 릴시트 사용
     ctx.save();
+    if (useRodTex) ctx.globalAlpha = 0;
     ctx.translate(reelX, reelY);
     ctx.rotate(seatRot);
 

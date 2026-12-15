@@ -36,6 +36,13 @@
     c.closePath();
   }
 
+  // 기본(클래식) 계측판 실사 이미지 — 왼쪽 스테인리스 스토퍼 + 'ON THE LINE' 각인 포함
+  const RULER_CLASSIC_IMG = new Image();
+  RULER_CLASSIC_IMG.decoding = 'async';
+  RULER_CLASSIC_IMG.src = './assets/img/ruler_classic.webp';
+  const RULER_CLASSIC_STOP = 106 / 3061; // 이미지 폭 대비 스토퍼(0cm 영점) 안쪽 경계 위치
+  const rulerClassicReady = () => RULER_CLASSIC_IMG.complete && RULER_CLASSIC_IMG.naturalWidth > 0;
+
   function drawInGameRulerBoard(targetCtx, cw, ch, skinOverride, opts) {
     const prevRCtx = rCtx;
     const prevSkin = (typeof seasonProfile !== 'undefined') ? seasonProfile.rulerSkin : 'classic';
@@ -357,6 +364,15 @@
         }
       }
 
+      // 1~3 대체: 실사 계측판 이미지 (스토퍼 안쪽 경계 = 0cm 영점 padL에 정확히 맞춤)
+      const useClassicImg = isClassic && rulerClassicReady();
+      if (useClassicImg) {
+        const iw = RULER_CLASSIC_IMG.naturalWidth, ih = RULER_CLASSIC_IMG.naturalHeight;
+        const stopSrc = iw * RULER_CLASSIC_STOP;
+        rCtx.drawImage(RULER_CLASSIC_IMG, 0, 0, stopSrc, ih, 0, 0, padL, ch);
+        rCtx.drawImage(RULER_CLASSIC_IMG, stopSrc, 0, iw - stopSrc, ih, padL, 0, cw - padL, ch);
+      }
+
       // 4. 0~maxCm 정밀 눈금
       const tickTop = isClassic ? 0 : 7;
       const tickBot = isClassic ? ch : ch - 7;
@@ -469,8 +485,9 @@
         rCtx.fill();
       }
 
-      // 6. 공식 대회 계측판 각인 워터마크 (하단 눈금과 겹치지 않도록 정렬)
+      // 6. 공식 대회 계측판 각인 워터마크 (하단 눈금과 겹치지 않도록 정렬) — 실사 이미지에는 각인이 이미 있음
       rCtx.save();
+      if (useClassicImg) rCtx.globalAlpha = 0;
       const wmInk = isClassic ? 'rgba(15, 23, 42, 0.30)'
         : isCarbon ? 'rgba(241, 245, 249, 0.28)'
         : isGold ? 'rgba(243, 223, 162, 0.44)'
@@ -481,29 +498,30 @@
         : isTitanium ? 'rgba(125, 211, 252, 0.24)'
         : isChallenger ? 'rgba(245, 208, 138, 0.25)'
         : 'rgba(241, 245, 249, 0.15)';
-      const wmNick = (typeof seasonProfile !== 'undefined' && seasonProfile.nick) ? seasonProfile.nick : '갯바위조사';
-      const wmTitle = (typeof getHonorTitleLabel === 'function' && typeof seasonProfile !== 'undefined')
-        ? getHonorTitleLabel(seasonProfile.titleId) : '갯바위 입문자';
-      const wmTier = (window.__getMyTierName ? window.__getMyTierName() : '브론즈');
-      const wmBaseY = isClassic ? (ch - 13) : (ch - 26);
-      rCtx.textAlign = 'right';
-      rCtx.textBaseline = 'bottom';
-      rCtx.strokeStyle = wmLine;
-      rCtx.lineWidth = 0.8;
-      rCtx.beginPath();
-      rCtx.moveTo(cw - 138, wmBaseY - 12);
-      rCtx.lineTo(cw - 12, wmBaseY - 12);
-      rCtx.stroke();
+      const wmBaseY = ch - 24;
+      // 자간 넓힌 글자를 오른쪽 정렬로 찍기 (letterSpacing 미지원 브라우저 대비 한 글자씩)
+      const drawSpacedRight = (text, rightX, y, spacing) => {
+        let x = rightX;
+        for (let i = text.length - 1; i >= 0; i--) {
+          const chW = rCtx.measureText(text[i]).width;
+          x -= chW;
+          rCtx.fillText(text[i], x, y);
+          x -= spacing;
+        }
+        return rightX - x;
+      };
+      rCtx.textAlign = 'left';
+      rCtx.textBaseline = 'alphabetic';
+      // 브랜드 각인: 굵은 와이드 로고 + 얇은 밑줄 (등급·닉네임 등 추가 문구 없음)
       rCtx.fillStyle = wmInk;
-      rCtx.font = '700 8px -apple-system, BlinkMacSystemFont, sans-serif';
-      const editionLabel = isClassic ? `ON THE LINE · ${wmTier}`
-        : isCarbon ? `FORGED 3K CARBON · ${wmTier}`
-        : isGold ? `CNC CHAMPAGNE GOLD · ${wmTier}`
-        : isTitanium ? `GRADE-5 TITANIUM OPTICS · ${wmTier}`
-        : `SAPPHIRE LiDAR EDITION · ${wmTier}`;
-      rCtx.fillText(editionLabel, cw - 12, wmBaseY - 14);
-      rCtx.font = '800 9.2px -apple-system, BlinkMacSystemFont, sans-serif';
-      rCtx.fillText(`${wmTitle} · ${wmNick}`, cw - 12, wmBaseY);
+      rCtx.font = '900 13px "Helvetica Neue", Arial, -apple-system, sans-serif';
+      const brandW = drawSpacedRight('ON THE LINE', cw - 12, wmBaseY - 13, 2.6);
+      rCtx.strokeStyle = wmLine;
+      rCtx.lineWidth = 0.9;
+      rCtx.beginPath();
+      rCtx.moveTo(cw - 12 - brandW, wmBaseY - 9.5);
+      rCtx.lineTo(cw - 12, wmBaseY - 9.5);
+      rCtx.stroke();
       rCtx.restore();
 
       // 7. 라커룸 프리뷰 전용 라이브 마커/스캔 빔 (결과창에서는 물고기 위에 별도 렌더)

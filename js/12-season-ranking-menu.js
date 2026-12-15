@@ -30,7 +30,7 @@
     {
       id: 'fireblood', name: '파이어블러드', cond: '4짜 달성', cls: 'rod-fireblood', tier: 1,
       pal: {
-        tier: 1, base: '#2c0b12', tipBase: '#1b070c', mid: '#6e1624', tipMid: '#48101a',
+        texTint: '#c0182c', tier: 1, base: '#2c0b12', tipBase: '#1b070c', mid: '#6e1624', tipMid: '#48101a',
         specRgb: '254, 215, 215', specBoost: 1.25, rim: 'rgba(248, 113, 113, 0.48)',
         xwrap: 'rgba(248, 113, 113, 0.44)', xwrap2: 'rgba(127, 29, 29, 0.55)', xwrapDouble: true,
         band1: ['#dc2626', '#fecaca'], band2: ['#b91c1c', '#fca5a5'], ferrule: ['#7f1d1d', '#f87171', '#1c0a0f'],
@@ -42,7 +42,7 @@
     {
       id: 'tournament', name: '토너먼트 골드', cond: '5짜 · 1위', cls: 'rod-tournament', tier: 2,
       pal: {
-        tier: 2, base: '#241c0d', tipBase: '#171208', mid: '#7d5d1a', tipMid: '#523d11',
+        texTint: '#c8961e', tier: 2, base: '#241c0d', tipBase: '#171208', mid: '#7d5d1a', tipMid: '#523d11',
         specRgb: '254, 249, 195', specBoost: 1.42, rim: 'rgba(250, 204, 21, 0.54)',
         xwrap: 'rgba(253, 224, 71, 0.42)', xwrap2: 'rgba(180, 128, 24, 0.45)', xwrapDouble: true,
         band1: ['#ca8a04', '#fef9c3'], band2: ['#eab308', '#fef08a'], ferrule: ['#854d0e', '#fde047', '#1c1507'],
@@ -54,7 +54,7 @@
     {
       id: 'titanium', name: '티타늄 프로', cond: '랭킹전 골드', cls: 'rod-titanium', tier: 3,
       pal: {
-        tier: 3, base: '#334457', tipBase: '#223142', mid: '#94adc4', tipMid: '#68829b',
+        texTint: '#7fb3d9', tier: 3, base: '#334457', tipBase: '#223142', mid: '#94adc4', tipMid: '#68829b',
         specRgb: '255, 255, 255', specBoost: 1.55, rim: 'rgba(125, 211, 252, 0.62)',
         xwrap: 'rgba(224, 242, 254, 0.42)', xwrap2: 'rgba(56, 189, 248, 0.36)', xwrapDouble: true,
         band1: ['#e2e8f0', '#ffffff'], band2: ['#38bdf8', '#e0f2fe'], ferrule: ['#475569', '#f8fafc', '#1e3a5f'],
@@ -66,7 +66,7 @@
     {
       id: 'royal', name: '로열 블랙', cond: '랭킹전 다이아', cls: 'rod-royal', tier: 4,
       pal: {
-        tier: 4, base: '#120a21', tipBase: '#0b0616', mid: '#3b1c63', tipMid: '#261142',
+        texTint: '#7b3fc4', tier: 4, base: '#120a21', tipBase: '#0b0616', mid: '#3b1c63', tipMid: '#261142',
         specRgb: '250, 232, 255', specBoost: 1.62, rim: 'rgba(245, 208, 130, 0.56)',
         xwrap: 'rgba(245, 208, 130, 0.44)', xwrap2: 'rgba(192, 132, 252, 0.42)', xwrapDouble: true,
         band1: ['#d4a373', '#fef3c7'], band2: ['#9333ea', '#f3e8ff'], ferrule: ['#581c87', '#f5d08a', '#0c0618'],
@@ -142,19 +142,19 @@
     },
     {
       id: 'fireblood', name: '파이어블러드 레드', cond: '4짜 달성', cls: 'reel-fireblood', tier: 1,
-      pal: { tier: 1, filter: 'contrast(1.16) saturate(1.38) sepia(0.24) hue-rotate(-36deg)', spoolLip: '#fca5a5', bailRim: 'rgba(248,113,113,0.68)', accent: 'rgba(239,68,68,0.62)', glintRgb: '252, 165, 165', hood: ['#7f1d1d', '#f87171', '#18181b'], spotRgb: '239, 68, 68' }
+      pal: { texTint: '#d62839', tier: 1, filter: 'contrast(1.16) saturate(1.38) sepia(0.24) hue-rotate(-36deg)', spoolLip: '#fca5a5', bailRim: 'rgba(248,113,113,0.68)', accent: 'rgba(239,68,68,0.62)', glintRgb: '252, 165, 165', hood: ['#7f1d1d', '#f87171', '#18181b'], spotRgb: '239, 68, 68' }
     },
     {
       id: 'tournament', name: '토너먼트 24K 골드', cond: '5짜 · 1위', cls: 'reel-tournament', tier: 2,
-      pal: { tier: 2, filter: 'contrast(1.14) saturate(1.42) sepia(0.46) hue-rotate(6deg) brightness(1.04)', spoolLip: '#fef08a', bailRim: 'rgba(250,204,21,0.82)', accent: 'rgba(250,204,21,0.72)', glintRgb: '254, 240, 138', hood: ['#854d0e', '#fde047', '#1c1917'], spotRgb: '234, 179, 8' }
+      pal: { texTint: '#d9a521', tier: 2, filter: 'contrast(1.14) saturate(1.42) sepia(0.46) hue-rotate(6deg) brightness(1.04)', spoolLip: '#fef08a', bailRim: 'rgba(250,204,21,0.82)', accent: 'rgba(250,204,21,0.72)', glintRgb: '254, 240, 138', hood: ['#854d0e', '#fde047', '#1c1917'], spotRgb: '234, 179, 8' }
     },
     {
       id: 'titanium', name: '미러 티타늄 프로', cond: '랭킹전 골드', cls: 'reel-titanium', tier: 3,
-      pal: { tier: 3, filter: 'contrast(1.20) brightness(1.16) saturate(0.62) hue-rotate(175deg)', spoolLip: '#ffffff', bailRim: 'rgba(125,211,252,0.88)', accent: 'rgba(186,230,253,0.76)', glintRgb: '186, 230, 253', hood: ['#64748b', '#ffffff', '#1e3a5f'], spotRgb: '125, 211, 252' }
+      pal: { texTint: '#4fa3d9', tier: 3, filter: 'contrast(1.20) brightness(1.16) saturate(0.62) hue-rotate(175deg)', spoolLip: '#ffffff', bailRim: 'rgba(125,211,252,0.88)', accent: 'rgba(186,230,253,0.76)', glintRgb: '186, 230, 253', hood: ['#64748b', '#ffffff', '#1e3a5f'], spotRgb: '125, 211, 252' }
     },
     {
       id: 'obsidian', name: '옵시디언 로즈골드', cond: '랭킹전 다이아', cls: 'reel-obsidian', tier: 4,
-      pal: { tier: 4, filter: 'contrast(1.24) brightness(0.88) saturate(1.22) sepia(0.22) hue-rotate(-14deg)', spoolLip: '#fde68a', bailRim: 'rgba(216,180,254,0.85)', accent: 'rgba(245,208,130,0.74)', glintRgb: '233, 213, 255', hood: ['#4c1d95', '#f5d08a', '#090612'], spotRgb: '192, 132, 252' }
+      pal: { texTint: '#c9826a', tier: 4, filter: 'contrast(1.24) brightness(0.88) saturate(1.22) sepia(0.22) hue-rotate(-14deg)', spoolLip: '#fde68a', bailRim: 'rgba(216,180,254,0.85)', accent: 'rgba(245,208,130,0.74)', glintRgb: '233, 213, 255', hood: ['#4c1d95', '#f5d08a', '#090612'], spotRgb: '192, 132, 252' }
     }
   ];
 

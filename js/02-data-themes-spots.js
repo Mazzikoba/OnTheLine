@@ -39,7 +39,16 @@
       dMain: 8.2,
       kTip: 115,
       dTip: 7.2,
-      reelSeatT: 0.17,
+      // 실제 치수(미터, 대 끝=0) — 갯바위 1-530 일반 사양 기준 추정치 (5절, 접은 길이 약 1.17m)
+      lengthM: 5.3,
+      buttDiaMm: 23.5,
+      tipDiaMm: 0.85,
+      viewStartM: 0.15,   // 화면 맨 아래에 걸리는 지점 (그 아래는 화면 밖)
+      perspK: 0.6,        // 1인칭 원근 강도
+      reelSeatM: 0.55,
+      gripEndM: 0.78,
+      jointsM: [1.12, 2.17, 3.21, 4.26],
+      guidesM: [1.60, 2.20, 2.72, 3.18, 3.58, 3.94, 4.30, 4.58, 4.84, 5.08, 5.30],
       jointColor: '#b91c1c',
       blankColor: '#1e293b',
       tipColor: '#0f172a'
@@ -52,11 +61,15 @@
       name: '플래그십 LB 2500',
       dragThreshold: 82,
       retrieveMult: 1.0,
-      footXRatio: 0.714,
-      footYRatio: 0.010,
-      spoolXRatio: 0.711,
-      spoolYRatio: 0.291,
-      drawHeight: 104,
+      // 새 실사 릴(측면, 왼손 핸들) 기준 좌표 비율
+      footXRatio: 0.951,    // 릴풋(대에 붙는 곳)
+      footYRatio: 0.573,
+      spoolXRatio: 0.7095,  // 원줄 출구 = 라인롤러
+      spoolYRatio: 0.1326,
+      spoolCenterXRatio: 0.504, // 스풀 중심 (감기 반짝임 위치)
+      spoolCenterYRatio: 0.170,
+      tiltDeg: 0,           // 릴풋 기준 추가 회전각(도)
+      drawHeight: 70,
       spriteKey: 'reel'
     }
   };

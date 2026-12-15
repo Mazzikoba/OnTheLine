@@ -126,8 +126,9 @@
           p2: { x: vw * 0.38, y: vh * 0.26 + sway * 0.5 },
           p3: { x: vw * 0.09, y: vh * 0.16 + sway }
         };
-        const seatPt = cubicPt(rodGeo.p0, rodGeo.p1, rodGeo.p2, rodGeo.p3, getActiveRod().reelSeatT);
-        const seatAhead = cubicPt(rodGeo.p0, rodGeo.p1, rodGeo.p2, rodGeo.p3, getActiveRod().reelSeatT + 0.03);
+        const showSeatT = makeRodMapper(rodGeo.p0, rodGeo.p1, rodGeo.p2, rodGeo.p3, getActiveRod()).tAt(getActiveRod().reelSeatM);
+        const seatPt = cubicPt(rodGeo.p0, rodGeo.p1, rodGeo.p2, rodGeo.p3, showSeatT);
+        const seatAhead = cubicPt(rodGeo.p0, rodGeo.p1, rodGeo.p2, rodGeo.p3, showSeatT + 0.03);
         game._smoothReelRot = Math.atan2(seatAhead.y - seatPt.y, seatAhead.x - seatPt.x) + Math.PI * 0.5;
         drawDiagonalIsoRod(rodGeo, false);
         targetCtx.restore();
