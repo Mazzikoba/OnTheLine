@@ -96,14 +96,15 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') beat(); });
   window.addEventListener('pagehide', () => beat());
 
-  /* ---------- 숨은 진입: 시스템 설정 제목 7번 탭 ---------- */
-  let taps = [];
+  /* ---------- 숨은 진입: 시스템 설정 '제목' 글자 7번 탭 (제목과 ✕ 사이 빈 곳 7번은 프리뷰 컨트롤) ---------- */
+  // 탭 사이 간격이 2.5초를 넘지 않으면 연속으로 셈
+  let tapCnt = 0, tapLast = 0;
   const title = $('sysSettingsTitle');
   if (title) title.addEventListener('click', () => {
     const now = Date.now();
-    taps = taps.filter(t => now - t < 3000);
-    taps.push(now);
-    if (taps.length >= 7) { taps = []; askPassword(); }
+    tapCnt = (now - tapLast < 2500) ? tapCnt + 1 : 1;
+    tapLast = now;
+    if (tapCnt >= 7) { tapCnt = 0; askPassword(); }
   });
 
   /* ---------- 화면 ---------- */
@@ -321,5 +322,13 @@
     c.fillText('랭크 점수', 6, 11); c.fillStyle = '#4ade80'; c.fillText('최대 기록', 58, 11);
   }
 
-  window.OTL_DEV = { open: askPassword, render, api, snapshot };
+  // 이미 인증 코드를 통과한 경우 그 코드로 서버 조회 (실패하면 비밀번호 입력 창)
+  async function openWithPass(pass) {
+    if (pass) {
+      const res = await api.fetchRows(pass, 30);
+      if (res.ok) { devPass = pass; render(res); return; }
+    }
+    askPassword();
+  }
+  window.OTL_DEV = { open: askPassword, openWithPass, render, api, snapshot };
 })();

@@ -416,10 +416,10 @@
     });
   }
 
-  // ---- 개발자 전용 비밀 프리뷰 (시스템 설정 제목 7연타 + SHA-256 PIN) ----
+  // ---- 개발자 전용 비밀 프리뷰 (시스템 설정 제목과 ✕ 버튼 사이 빈 곳 7연타 + SHA-256 PIN) ----
   const CFG_PIN_HASH = '3e4b3e87b257749ef3ed15bc0dc23f6f8b3b20a1a730aa5c25d3e3b2b336d843';
   let cfgTapCnt = 0, cfgTapTimer = null;
-  const sysTitleEl = $r('sysSettingsTitle');
+  const sysTitleEl = $r('sysSettingsSecret');
   if (sysTitleEl) {
     sysTitleEl.addEventListener('click', () => {
       cfgTapCnt++;
