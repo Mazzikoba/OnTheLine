@@ -1,0 +1,597 @@
+/* ON THE LINE · 06-ui-patches-locker-chat (원본 index.html 스타일 3337~3932줄, 순서 유지 필수) */
+    /* ===== v15: 타이틀 게스트 보조 버튼 & 구분선 ===== */
+    .tg-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0 8px;
+      color: rgba(203, 213, 225, 0.52);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .tg-divider::before, .tg-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(203, 213, 225, 0.22), transparent);
+    }
+    .tg-guest-btn {
+      width: 100%;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid rgba(226, 232, 240, 0.30);
+      background: rgba(255, 255, 255, 0.08);
+      /* opt: backdrop-filter trimmed */
+      /* opt: backdrop-filter trimmed */
+      color: #f1f5f9;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+    .tg-guest-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(248, 250, 252, 0.48);
+    }
+    .tg-guest-btn:active { transform: scale(0.98); }
+
+    /* ===== v15: 라커룸 상단 고정 실물 쇼케이스 스테이지 ===== */
+    .gear-stage-wrap {
+      position: sticky;
+      top: -16px;
+      z-index: 6;
+      margin: -4px -2px 12px;
+      padding: 6px 0 8px;
+      background: linear-gradient(180deg, rgba(13, 30, 46, 0.98) 76%, rgba(13, 30, 46, 0) 100%);
+    }
+    .gear-stage {
+      position: relative;
+      width: 100%;
+      height: 158px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: radial-gradient(ellipse 85% 70% at 50% 42%, rgba(30, 58, 86, 0.72) 0%, rgba(7, 16, 28, 0.96) 78%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    #gearPreviewCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .gear-stage-top {
+      position: absolute;
+      top: 9px;
+      left: 11px;
+      right: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .gear-stage-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #f1f5f9;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+      letter-spacing: 0.01em;
+    }
+    .gear-stage-type {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: rgba(148, 163, 184, 0.9);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .gear-stage-bot {
+      position: absolute;
+      bottom: 8px;
+      left: 11px;
+      right: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .gear-stage-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(14, 165, 233, 0.22);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #7dd3fc;
+    }
+    .gear-stage-badge.locked {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(251, 191, 36, 0.42);
+      color: #fde68a;
+    }
+    .skin-card.locked {
+      opacity: 0.78;
+      cursor: pointer;
+    }
+    .skin-card.previewing {
+      border-color: rgba(251, 191, 36, 0.72) !important;
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.32), 0 4px 12px rgba(251, 191, 36, 0.14);
+    }
+
+    /* ===== v15: 채팅창 티어별 간지 연출 ===== */
+    .cafe-msg {
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      padding: 3px 6px;
+      margin: 2px 0;
+      transition: background 0.25s ease;
+    }
+    .cafe-msg .cm-tag {
+      font-size: 8.5px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      padding: 1px 4px;
+      border-radius: 4px;
+      margin-right: 4px;
+      vertical-align: 1px;
+      display: inline-block;
+    }
+    .cafe-msg.tier-0 .cm-nick { color: #d6a373; }
+    .cafe-msg.tier-1 .cm-nick { color: #e2e8f0; }
+
+    .cafe-msg.tier-2 {
+      border-left: 2px solid #facc15;
+      background: linear-gradient(90deg, rgba(250, 204, 21, 0.10) 0%, rgba(250, 204, 21, 0.02) 70%, transparent 100%);
+      padding-left: 7px;
+    }
+    .cafe-msg.tier-2 .cm-nick { color: #fde047; text-shadow: 0 0 8px rgba(250, 204, 21, 0.30); }
+
+    .cafe-msg.tier-3 {
+      border-left: 2px solid #5eead4;
+      background: linear-gradient(90deg, rgba(94, 234, 212, 0.13) 0%, rgba(56, 189, 248, 0.03) 78%, transparent 100%);
+      padding-left: 7px;
+    }
+    .cafe-msg.tier-3 .cm-nick {
+      background: linear-gradient(90deg, #99f6e4, #e0f2fe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 900;
+    }
+    .cafe-msg.tier-3 .cm-tag {
+      background: rgba(94, 234, 212, 0.16);
+      color: #5eead4;
+      border: 1px solid rgba(94, 234, 212, 0.36);
+    }
+
+    .cafe-msg.tier-4 {
+      border: 1px solid rgba(125, 211, 252, 0.34);
+      background: linear-gradient(95deg, rgba(14, 116, 144, 0.24) 0%, rgba(15, 23, 42, 0.42) 65%, rgba(56, 189, 248, 0.08) 100%);
+      padding: 4px 8px;
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.18);
+    }
+    .cafe-msg.tier-4 .cm-nick {
+      background: linear-gradient(90deg, #e0f2fe, #7dd3fc, #bae6fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 900;
+      filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.45));
+    }
+    .cafe-msg.tier-4 .cm-tag {
+      background: rgba(56, 189, 248, 0.20);
+      color: #bae6fd;
+      border: 1px solid rgba(125, 211, 252, 0.45);
+    }
+    .cafe-msg.tier-4::after, .cafe-msg.tier-5::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.22) 50%, transparent 80%);
+      transform: translateX(-120%);
+      animation: chatShimmerOnce 1.15s ease-out 1 forwards;
+      pointer-events: none;
+    }
+
+    .cafe-msg.tier-5 {
+      border: 1px solid rgba(250, 204, 21, 0.56);
+      background: linear-gradient(95deg, rgba(36, 22, 16, 0.74) 0%, rgba(18, 16, 24, 0.78) 55%, rgba(120, 53, 15, 0.32) 100%);
+      padding: 5px 8px;
+      box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.28), 0 0 14px rgba(245, 158, 11, 0.18);
+    }
+    .cafe-msg.tier-5 .cm-nick {
+      background: linear-gradient(90deg, #fef08a, #f59e0b, #f472b6, #fef08a);
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 900;
+      animation: chalNickFlow 4.2s linear infinite;
+      filter: drop-shadow(0 0 7px rgba(250, 204, 21, 0.45));
+    }
+    .cafe-msg.tier-5 .cm-tag {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.28), rgba(244, 114, 182, 0.24));
+      color: #fef08a;
+      border: 1px solid rgba(250, 204, 21, 0.55);
+    }
+    .cafe-msg.tier-5 .cm-txt { color: #fefce8; font-weight: 600; }
+    @keyframes chatShimmerOnce {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(130%); }
+    }
+    @keyframes chalNickFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 220% 50%; }
+    }
+
+    /* ===== v15: 라운지 실시간 동시접속 인원 뱃지 & 미니 팝오버 ===== */
+    .cafe-chat-head-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+    }
+    .cafe-presence-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.55);
+      color: #94a3b8;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.28s ease;
+      position: relative;
+    }
+    .cafe-presence-pill .cp-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #64748b;
+      position: relative;
+    }
+    .cafe-presence-pill.multi {
+      border-color: rgba(52, 211, 153, 0.46);
+      background: rgba(16, 185, 129, 0.15);
+      color: #ecfdf5;
+    }
+    .cafe-presence-pill.multi .cp-dot {
+      background: #34d399;
+      box-shadow: 0 0 6px rgba(52, 211, 153, 0.85);
+    }
+    .cafe-presence-pill.multi .cp-dot::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 1px solid rgba(52, 211, 153, 0.72);
+      animation: cpRing 2.2s ease-out infinite;
+    }
+    .cafe-presence-pill.joined-flash {
+      animation: cpJoinFlash 1.05s ease-out 1;
+    }
+    @keyframes cpRing {
+      0% { transform: scale(0.8); opacity: 0.9; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    @keyframes cpJoinFlash {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.75); }
+      35% { transform: scale(1.12); box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+    .cafe-presence-pop {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 8px);
+      min-width: 172px;
+      max-width: 230px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(9, 18, 30, 0.94);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      display: none;
+      z-index: 25;
+      pointer-events: auto;
+    }
+    .cafe-presence-pop.show { display: block; }
+    .cp-pop-title {
+      font-size: 10px;
+      font-weight: 800;
+      color: #94a3b8;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cp-pop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .cp-pop-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .cp-pop-me {
+      font-size: 9px;
+      color: #38bdf8;
+      font-weight: 800;
+      margin-left: auto;
+    }
+
+  
+    /* ===== v17: 상단 HUD 정리 · REEL 게이지 시인성 · 로비 채팅 입력 정상화 ===== */
+    #btnRanked, .rk-hud-btn {
+      display: none !important;
+    }
+    .hud-lobby-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #e2e8f0;
+    }
+    .top-hud {
+      gap: 6px;
+    }
+    .dist-box {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    @media (max-width: 420px) {
+      .top-hud { left: 8px; right: 8px; }
+      .dist-box { padding: 6px 10px; gap: 6px; font-size: 12px; }
+      .depth-pill { font-size: 10.5px; }
+    }
+
+    /* 좌우 DRAG / REEL 게이지: 기본 슬림 스타일 유지 */
+
+    /* 모바일 채팅 입력 포커스 차단 해제 & 레이어 순서/팝오버 클리핑 수정 */
+    input, textarea {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      touch-action: manipulation;
+    }
+    .cafe-top, .cafe-bottom {
+      z-index: 6 !important;
+    }
+    .cafe-chat {
+      overflow: visible !important;
+    }
+    .cafe-chat-head {
+      border-radius: 16px 16px 0 0;
+    }
+    .cafe-chat.collapsed .cafe-chat-head {
+      border-radius: 16px;
+    }
+    .cafe-chat-form {
+      border-radius: 0 0 16px 16px;
+    }
+
+  
+    /* ===== v18: 모바일 채팅 키보드/전송 안정화 · 최신 스타일 인게임 메뉴 · 라커룸 실물 썸네일 ===== */
+    .cafe-chat-input {
+      min-width: 0;
+      font-size: 15px;
+      height: 36px;
+    }
+    .cafe-chat-send {
+      flex-shrink: 0;
+      height: 36px;
+      padding: 0 14px;
+      touch-action: manipulation;
+    }
+    .cafe-lobby.chat-typing .cafe-dock {
+      display: none !important;
+    }
+    .cafe-lobby.chat-typing .cafe-chat-body {
+      max-height: 140px;
+    }
+
+    #menuModal .menu-card.menu-v18 {
+      background: linear-gradient(180deg, rgba(11, 16, 26, 0.94), rgba(7, 11, 19, 0.96));
+      border: 1px solid rgba(217, 165, 102, 0.24);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 22px;
+    }
+    #menuModal .menu-brand-title {
+      font-size: 13.5px;
+      letter-spacing: 0.10em;
+      font-weight: 800;
+      color: #f3e6cf;
+    }
+    #menuModal .menu-brand-title span {
+      color: rgba(217, 165, 102, 0.72);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+    }
+    #menuModal .menu-profile-strip {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(217, 165, 102, 0.18);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    #menuModal .mp-name {
+      color: #f8fafc;
+      font-weight: 800;
+    }
+    #menuModal .mp-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #e2e8f0;
+      border-radius: 9px;
+      font-weight: 700;
+    }
+    #menuModal .mp-btn.accent {
+      background: linear-gradient(180deg, rgba(217, 165, 102, 0.24), rgba(161, 112, 54, 0.20));
+      border-color: rgba(217, 165, 102, 0.45);
+      color: #f6ddb2;
+    }
+    #menuModal .menu-tile {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 14px;
+      padding: 11px 12px;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    #menuModal .menu-tile:active {
+      background: rgba(217, 165, 102, 0.10);
+      border-color: rgba(217, 165, 102, 0.36);
+    }
+    #menuModal .menu-tile.active {
+      background: rgba(217, 165, 102, 0.09);
+      border-color: rgba(217, 165, 102, 0.34);
+    }
+    #menuModal .menu-tile-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: #e5c07b;
+      flex-shrink: 0;
+    }
+    #menuModal .menu-tile-title {
+      color: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    #menuModal .menu-tile-sub {
+      color: rgba(148, 163, 184, 0.85);
+      font-size: 11px;
+    }
+    #menuModal .menu-theme-section {
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+    #menuModal .menu-spot-btn,
+    #menuModal .menu-theme-btn {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      color: rgba(226, 232, 240, 0.84);
+      border-radius: 10px;
+      font-weight: 700;
+      padding: 8px 6px;
+    }
+    #menuModal .menu-spot-btn.active,
+    #menuModal .menu-theme-btn.active {
+      background: linear-gradient(180deg, rgba(217, 165, 102, 0.22), rgba(146, 100, 48, 0.18));
+      border-color: rgba(217, 165, 102, 0.52);
+      color: #fef3c7;
+      box-shadow: none;
+    }
+    #menuModal .bite-inline-strip {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+    }
+    #menuModal .menu-foot-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    #menuModal .menu-sys-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: #e2e8f0;
+      border-radius: 12px;
+      font-weight: 700;
+      height: 40px;
+    }
+    #menuModal #btnCloseMenuBottom {
+      margin-top: 0;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(217, 165, 102, 0.26), rgba(146, 98, 45, 0.24));
+      border: 1px solid rgba(217, 165, 102, 0.45);
+      color: #fef3c7;
+      box-shadow: none;
+    }
+
+    .gear-thumb-box {
+      width: 100%;
+      height: 54px;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #08111e;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gear-thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    #gearModal .skin-card.locked .gear-thumb-img {
+      opacity: 0.72;
+    }
+
+  
+    /* ===== v20: 라커룸 카테고리 탭 & 모바일 스크롤 안정화 ===== */
+    #gearModal .season-card {
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      overscroll-behavior: contain;
+    }
+    .gear-cat-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin: 0 0 12px;
+    }
+    .gear-cat-tab {
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(226, 232, 240, 0.82);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .gear-cat-tab.active {
+      background: linear-gradient(180deg, rgba(217, 165, 102, 0.24), rgba(146, 100, 48, 0.20));
+      border-color: rgba(217, 165, 102, 0.55);
+      color: #fef3c7;
+    }
+
+  
+    /* ===== v21: 채팅 메시지 flex-shrink: 0 (다수 메시지 시 6px 압축/텍스트 증발 완전 수정) ===== */
+    .cafe-msg {
+      flex-shrink: 0 !important;
+      align-items: center;
+    }
+    .cafe-msg .tier-svg {
+      flex-shrink: 0;
+    }
+
+  
