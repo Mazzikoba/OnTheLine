@@ -67,28 +67,38 @@
   }
 
   /* 릴 사진에 색 보정 필터를 한 번만 구워 캐시 (매 프레임 ctx.filter는 모바일에서 무거움) */
+  // 릴 스킨 포인트 색 마스크: 픽셀값 50=티어1(스풀 립·라인롤러·노브 캡), 100=티어2(스풀 띠), 150=티어3(핸들 암·사이드 링·베일 암), 200=티어4(릴 다리·드랙 노브)
+  const REEL_ACCENT_MASK = Object.assign(new Image(), { decoding: 'async', src: './assets/img/reel_accent_mask.png' });
   const _bakedReelCache = { img: null, key: null, canvas: null };
-  function getBakedReelSprite(img, filter, tint) {
-    if ((!filter || filter === 'none') && !tint) return img;
+  // 몸통은 사진 그대로 두고, 스킨 등급이 오를수록 포인트 부위가 늘어나며 아노다이징 색이 들어감
+  function getBakedReelSprite(img, tint, tier) {
+    if (!tint || !(tier > 0)) return img;
     const c = _bakedReelCache;
-    const key = (filter || '') + '|' + (tint || '');
+    const key = tint + '|' + tier;
     if (c.canvas && c.img === img && c.key === key) return c.canvas;
+    if (!(REEL_ACCENT_MASK.complete && REEL_ACCENT_MASK.naturalWidth > 0)) return img; // 마스크 로딩 전엔 원본
+    const w = img.naturalWidth, h = img.naturalHeight;
     const cv = document.createElement('canvas');
-    cv.width = img.naturalWidth; cv.height = img.naturalHeight;
-    const cx = cv.getContext('2d');
-    if (filter) cx.filter = filter;
+    cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(REEL_ACCENT_MASK, 0, 0, w, h);
+    const mk = cx.getImageData(0, 0, w, h).data;
+    cx.clearRect(0, 0, w, h);
     cx.drawImage(img, 0, 0);
-    cx.filter = 'none';
-    if (tint) {
-      // 은색 금속 위에 아노다이징 색을 입힘 (밝기·질감은 사진 그대로)
-      cx.globalCompositeOperation = 'color';
-      cx.globalAlpha = 0.62;
-      cx.fillStyle = tint;
-      cx.fillRect(0, 0, cv.width, cv.height);
-      cx.globalAlpha = 1;
-      cx.globalCompositeOperation = 'destination-in';
-      cx.drawImage(img, 0, 0);
+    const id = cx.getImageData(0, 0, w, h), px = id.data;
+    const tr = parseInt(tint.slice(1, 3), 16), tg = parseInt(tint.slice(3, 5), 16), tb = parseInt(tint.slice(5, 7), 16);
+    const lim = tier * 50 + 25;
+    for (let i = 0; i < px.length; i += 4) {
+      const mv = mk[i];
+      if (mv < 25 || mv > lim || px[i + 3] === 0) continue;
+      // 밝기는 사진 그대로 유지 + 하이라이트는 흰 광택으로 남겨 금속 아노다이징 느낌
+      const lum = (0.3 * px[i] + 0.59 * px[i + 1] + 0.11 * px[i + 2]) / 255;
+      const k = Math.min(1.6, lum * 1.35), hi = Math.pow(lum, 4) * 128;
+      px[i] = Math.min(255, tr * k + hi);
+      px[i + 1] = Math.min(255, tg * k + hi);
+      px[i + 2] = Math.min(255, tb * k + hi);
     }
+    cx.putImageData(id, 0, 0);
     c.img = img; c.key = key; c.canvas = cv;
     return cv;
   }
@@ -2083,7 +2093,8 @@
       ctx.save();
       ctx.translate(reelX, reelY);
       ctx.rotate(reelRot + reelPitchRot);
-      const reelJolt = game.dragSlipping ? Math.sin(game.time * 68) * 0.85 : 0;
+      // 드랙이 미끄러질 때만 릴이 떨림 — 파이팅이 끝난 뒤 남아 있는 상태값 때문에 대기 중에 떨지 않도록 파이팅 중으로 한정
+      const reelJolt = (isFighting && game.dragSlipping) ? Math.sin(game.time * 68) * 0.85 : 0;
       const drawX = -reelSpec.footXRatio * rDrawW - 1.2;
       const drawY = -reelSpec.footYRatio * rDrawH + reelJolt;
 
@@ -2092,13 +2103,13 @@
       };
       ctx.save();
       ctx.shadowBlur = 0;
-      ctx.drawImage(getBakedReelSprite(rImg, rlPal.filter, rlPal.texTint), drawX, drawY, rDrawW, rDrawH);
+      ctx.drawImage(getBakedReelSprite(rImg, rlPal.texTint, rlPal.tier), drawX, drawY, rDrawW, rDrawH);
       ctx.filter = 'none';
       ctx.shadowBlur = 0;
       // 실사 릴 사진에는 금속 반사광이 이미 들어 있어 별도 덧그림 없음
       ctx.restore();
 
-      if (game.reelPower > 0.08 || game.dragSlipping) {
+      if (isFighting && (game.reelPower > 0.08 || game.dragSlipping)) {
         const glintY = drawY + rDrawH * ((reelSpec.spoolCenterYRatio ?? reelSpec.spoolYRatio) + 0.06 + 0.06 * Math.sin(game.reelSpin * 1.4));
         const glintX = drawX + rDrawW * (reelSpec.spoolCenterXRatio ?? reelSpec.spoolXRatio);
         const gRgb = rlPal.glintRgb || '255, 255, 255';
