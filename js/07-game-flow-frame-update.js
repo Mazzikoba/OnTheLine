@@ -234,6 +234,7 @@
     game.prevWaterEntryY = surf.y;
     game.cameraPanX = 0;
     game.prevCameraPanX = 0;
+    game.camZoom = 0;
     game.camTiltRad = 0;
     game.counterProgress = 0;
     game.biteFocusZoom = 1.0;
@@ -499,13 +500,17 @@
       let targetPan = 0;
       if (absX > CAM_DEADZONE) {
         const excess = absX - CAM_DEADZONE;
-        targetPan = Math.sign(game.fishX) * clamp(excess * 0.48, 0, MAX_CAM_PAN);
+        targetPan = Math.sign(game.fishX) * clamp(excess * CAM_FOLLOW, 0, MAX_CAM_PAN);
       }
       game.cameraPanX = lerp(game.cameraPanX, targetPan, rawDt * 1.35);
+      // 광각 줌아웃: 중앙 구역을 넘어 째는 만큼 바다·물고기 쪽 시야가 넓어짐
+      const targetZoom = CAM_ZOOM_MAX * clamp((absX - CAM_DEADZONE) / 1.2, 0, 1);
+      game.camZoom = lerp(game.camZoom || 0, targetZoom, rawDt * 2.0);
     } else if (game.state === 'SCOOPING') {
       // 뜰채 뜨기 중에는 현재 시점 유지
     } else {
       game.cameraPanX = lerp(game.cameraPanX, 0, rawDt * 3.0);
+      game.camZoom = lerp(game.camZoom || 0, 0, rawDt * 3.0);
     }
     // [미세 카메라 수평선 틸트 ±2.5°] 자이로 반대 버티기·기울임에 맞춰 갯바위 몸 젖힘 몰입감 연출
     const targetCamTilt = game.state === 'FIGHTING'

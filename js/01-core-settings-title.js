@@ -183,9 +183,13 @@
   const ESCAPE_DIST_MAX = 100.0; // 판마다 랜덤 도주 거리 상한
   const WARN_DIST_OFFSET = 10.0; // 도주 지점 10m 전부터 위험 경고
   const getFishVisScale = (cm) => clamp((Number(cm) || 40) / 40.0, 0.54, 1.42); // 40cm=1.0 기준 실측 비례
-  const MAX_FISH_X = 2.65;    // 화면 안쪽 투명 벽 해소 + 과회전 방지 최적 좌우 활동 반경
+  // [옆 째기 밸런스 — 시뮬레이션 최적안 2026-12] 딱딱한 벽 대신 부드러운 경계 + 줄 풀림, 카메라 추종·광각 확대
+  const FISH_SOFT_X = 2.4;    // 이 지점부터 바깥으로 째는 힘이 서서히 줄어듦 (넘치는 힘은 줄이 풀리며 거리로 바뀜)
+  const MAX_FISH_X = 3.4;     // 좌우 최대 활동 반경 (부드러운 경계 끝)
   const CAM_DEADZONE = 1.05;  // 화면 안 중앙 넓은 고정 구역 (어지러움 원천 차단)
-  const MAX_CAM_PAN = 0.95;   // 화면 끝 너머 대물 째기 시에만 묵직하게 따라가는 최대 패닝 폭
+  const CAM_FOLLOW = 0.95;    // 중앙 구역을 넘은 거리의 95%만큼 카메라가 따라감
+  const MAX_CAM_PAN = 1.6;    // 카메라 최대 패닝 폭
+  const CAM_ZOOM_MAX = 0.16;  // 옆으로 쨀 때 광각 줌아웃 최대 16% (손에 든 대·릴은 그대로)
 
   function resize() {
     DPR = Math.min(window.devicePixelRatio || 1, settings.lowfx ? 1.25 : 2) * qualityScale;

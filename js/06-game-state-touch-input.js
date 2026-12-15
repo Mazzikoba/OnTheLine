@@ -529,9 +529,11 @@
     const y = lerp(horizonY + 7, nearY, persp);
     // 멀어질수록 중앙 소실점으로 자연스럽게 수렴 (근경 0.52 -> 원경 100m 0.18)
     const relX = normX - (game.cameraPanX || 0);
-    const spread = lerp(W * 0.18, W * 0.52, persp);
+    // 광각 줌아웃(camZoom): 좌우 간격과 크기를 함께 줄여 더 넓은 바다가 화면에 들어옴
+    const zoomK = 1 - (game.camZoom || 0);
+    const spread = lerp(W * 0.18, W * 0.52, persp) * zoomK;
     const x = W * 0.50 + relX * spread;
-    const scale = lerp(0.16, 1.24, persp);
+    const scale = lerp(0.16, 1.24, persp) * zoomK;
     const distNorm = clamp(dist / MAX_VIEW_DIST, 0, 1);
     return { x, y, scale, persp, distNorm };
   }

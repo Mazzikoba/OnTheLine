@@ -224,8 +224,10 @@
     let edgePeeling = false;
     game.edgePeelingNow = false;
     if (game.fishState === 'RUN_SIDE') {
-      const atLeftEdge = game.fishX <= -(MAX_FISH_X - 0.14) && game.runSide < 0;
-      const atRightEdge = game.fishX >= (MAX_FISH_X - 0.14) && game.runSide > 0;
+      // 부드러운 경계(FISH_SOFT_X~MAX_FISH_X)의 절반 이상 밀고 들어가면 경계 대치/줄 풀림
+      const edgeX = FISH_SOFT_X + (MAX_FISH_X - FISH_SOFT_X) * 0.5;
+      const atLeftEdge = game.fishX <= -edgeX && game.runSide < 0;
+      const atRightEdge = game.fishX >= edgeX && game.runSide > 0;
       if (atLeftEdge || atRightEdge) {
         if (game.counterActive) {
           // 버티기 중에는 벽을 치고 튕기지 않고, 원호 끝에서 대의 허리힘으로 팽팽히 대치
@@ -991,14 +993,21 @@
       if (isHeavyLateralSurge) {
         // 3단계 실제 힘싸움: 초반 0.4초 첫 힘 관성(0.72) -> 허리힘 제동(체급별 0.04~0.22)
         const minSlipBySize = lerp(0.04, 0.22, sizeRatio);
-        const phaseT = clamp((holdProgress - 0.18) / 0.55, 0, 1);
+        const phaseT = clamp((holdProgress - 0.18) / 0.28, 0, 1);   // 완전 제동까지 약 0.7초
         const stallFactor = lerp(0.72, minSlipBySize, phaseT * phaseT * (3 - 2 * phaseT));
         counterBrake = lerp(0.76, stallFactor, game.counterStrength);
       } else {
         counterBrake = lerp(0.60, 0.18, game.counterStrength);
       }
     }
-    const lateralSwimVel = swimVecX * thrustPower * lateralGain * lateralSurgeMult * counterBrake;
+    // 버티기를 누르는 순간부터 세기에 비례해 최대 22% 즉시 제동 (초반 관성 72%는 유지 → 체급 무게감)
+    if (game.counterActive) counterBrake *= (1 - 0.22 * game.counterStrength);
+    let lateralSwimVel = swimVecX * thrustPower * lateralGain * lateralSurgeMult * counterBrake;
+    // 부드러운 경계: 바깥쪽으로 째는 힘만 FISH_SOFT_X부터 서서히 0으로 (벽에 '쾅' 부딪히지 않음)
+    if (Math.sign(lateralSwimVel) === Math.sign(game.fishX)) {
+      const kEdge = clamp((Math.abs(game.fishX) - FISH_SOFT_X) / (MAX_FISH_X - FISH_SOFT_X), 0, 1);
+      lateralSwimVel *= 1 - kEdge * kEdge * (3 - 2 * kEdge);
+    }
 
     const surfTrailOffset = -game.rodAngle * 0.24 * clamp((3.5 - game.distance) / 3.0, 0, 1);
     // 현재 카메라 시선(cameraPanX)을 기준으로 낚싯대 좌/우 당김 목표 계산

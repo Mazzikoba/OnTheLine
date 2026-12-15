@@ -1860,7 +1860,10 @@
     const steps = 48;
     const pts = [];
     // 실제 대 치수(미터) → 화면 곡선 위치 매핑 (1인칭 원근: 손 쪽은 길게, 초릿대 쪽은 촘촘하게)
-    const rodSpecM = getActiveRod();
+    // 라커룸 미리보기: 옆에서 본 전신 샷이라 원근 없이(초릿대 압축 없음) 버트캡부터 전체를 그림
+    const rodSpecM = game._rodShowcase
+      ? Object.assign({}, getActiveRod(), { perspK: 0.02, viewStartM: 0 })
+      : getActiveRod();
     const RM = makeRodMapper(p0, p1, p2, p3, rodSpecM);
     const gripT = RM.tAt(rodSpecM.gripEndM);
     for (let i = 0; i <= steps; i++) {
@@ -1881,7 +1884,7 @@
       // 실제 1호대 테이퍼(원경 → 선경 mm)를 원근 깊이로 나눈 화면 두께
       const d = pts[i].d;
       const dia = lerp(rodSpecM.buttDiaMm, rodSpecM.tipDiaMm, d / rodSpecM.lengthM);
-      let w = Math.max(0.68, RM.wScale * dia / Math.pow(RM.depth(d), 0.85));
+      let w = Math.max(0.68, RM.wScale * dia / Math.pow(RM.depth(d), 0.85)) * (game._rodShowcase ? 1.45 : 1);
       if (d < rodSpecM.gripEndM) {
         // 손잡이/릴시트 부근 부드러운 볼륨감
         const gripProfile = Math.sin(clamp((d - rodSpecM.viewStartM) / (rodSpecM.gripEndM - rodSpecM.viewStartM), 0, 1) * Math.PI);
@@ -1976,7 +1979,7 @@
     const reelX = reelPt.x;
     const reelY = reelPt.y;
     const rImg = REAL_ASSETS[reelSpec.spriteKey];
-    const rDrawH = reelSpec.drawHeight;
+    const rDrawH = reelSpec.drawHeight * (game._rodShowcase ? 1.3 : 1);
     const rDrawW = (REAL_ASSETS.reelReady && rImg.naturalHeight)
       ? rDrawH * (rImg.naturalWidth / rImg.naturalHeight)
       : 64;
@@ -2159,7 +2162,7 @@
       const kh = T.blank.naturalHeight, kw = T.blank.naturalWidth;
       const buttEndM = bw / T.BUTT_PPM;
       // 이미지 1px → 화면 px (원근 깊이 반영): 그립 지름 BUTT_ROD_W px = 원경
-      const scrPerImg = (d) => (RM.wScale * rodSpecM.buttDiaMm / Math.pow(RM.depth(d), 0.85)) / T.BUTT_ROD_W;
+      const scrPerImg = (d) => (RM.wScale * rodSpecM.buttDiaMm / Math.pow(RM.depth(d), 0.85)) / T.BUTT_ROD_W * (game._rodShowcase ? 1.45 : 1);
       let blankU = 0; // 블랭크 타일 진행 위치(px)
       for (let i = 1; i <= steps; i++) {
         const a = pts[i - 1], b = pts[i];

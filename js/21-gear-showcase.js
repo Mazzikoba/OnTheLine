@@ -98,14 +98,17 @@
         targetCtx.translate(ox, oy);
         targetCtx.scale(scale, scale);
 
-        const sway = Math.sin(t * 1.45) * 3.6;
+        // 미리보기 창을 꽉 채우는 대각선 전신 구도 (버트캡 오른쪽 아래 → 초릿대 왼쪽 위, 릴은 아래로 매달림)
+        const sway = Math.sin(t * 1.45) * 3.0;
         const rodGeo = {
-          p0: { x: vw * 0.88, y: vh * 0.64 },
-          p1: { x: vw * 0.65, y: vh * 0.46 },
-          p2: { x: vw * 0.38, y: vh * 0.26 + sway * 0.5 },
-          p3: { x: vw * 0.09, y: vh * 0.16 + sway }
+          p0: { x: vw * 0.955, y: vh * 0.58 },
+          p1: { x: vw * 0.66, y: vh * 0.44 },
+          p2: { x: vw * 0.33, y: vh * 0.30 + sway * 0.5 },
+          p3: { x: vw * 0.04, y: vh * 0.27 + sway }
         };
-        const showSeatT = makeRodMapper(rodGeo.p0, rodGeo.p1, rodGeo.p2, rodGeo.p3, getActiveRod()).tAt(getActiveRod().reelSeatM);
+        game._rodShowcase = true;
+        const showSpec = Object.assign({}, getActiveRod(), { perspK: 0.02, viewStartM: 0 });
+        const showSeatT = makeRodMapper(rodGeo.p0, rodGeo.p1, rodGeo.p2, rodGeo.p3, showSpec).tAt(showSpec.reelSeatM);
         const seatPt = cubicPt(rodGeo.p0, rodGeo.p1, rodGeo.p2, rodGeo.p3, showSeatT);
         const seatAhead = cubicPt(rodGeo.p0, rodGeo.p1, rodGeo.p2, rodGeo.p3, showSeatT + 0.03);
         game._smoothReelRot = Math.atan2(seatAhead.y - seatPt.y, seatAhead.x - seatPt.x) + Math.PI * 0.5;
@@ -114,6 +117,7 @@
       } catch (e) {
         console.warn('[gear preview rod]', e);
       } finally {
+        game._rodShowcase = false;
         ctx = prevCtx;
         seasonProfile.rodSkin = prevRodSkin;
         game._smoothReelRot = prevReelRot;
