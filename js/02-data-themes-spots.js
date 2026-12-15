@@ -52,11 +52,11 @@
       name: '플래그십 LB 2500',
       dragThreshold: 82,
       retrieveMult: 1.0,
-      footXRatio: 0.936,
-      footYRatio: 0.440,
-      spoolXRatio: 0.321,
-      spoolYRatio: 0.060,
-      drawHeight: 68,
+      footXRatio: 0.986,
+      footYRatio: 0.562,
+      spoolXRatio: 0.516,
+      spoolYRatio: 0.138,
+      drawHeight: 96,
       spriteKey: 'reel'
     }
   };

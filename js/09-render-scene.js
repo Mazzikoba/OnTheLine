@@ -1830,12 +1830,8 @@
     // 릴풋은 릴시트에 직결 고정: 스풀 축이 정확히 낚싯대(1번 가이드) 방향을 향하도록 seatRot에 일치
     const rawSeatRot = rodTanAng + Math.PI / 2;
     const RT = TUNING.rod;
-    if (game._smoothReelRot == null || !Number.isFinite(game._smoothReelRot)) {
-      game._smoothReelRot = rawSeatRot;
-    } else {
-      game._smoothReelRot = lerpAngle(game._smoothReelRot, rawSeatRot, 0.36);
-    }
-    const seatRot = game._smoothReelRot;
+    // 릴은 릴시트에 고정된 한 몸: 보간 없이 낚싯대 각도를 그대로 따름 (캐스팅 순간 미끄러짐 방지)
+    const seatRot = rawSeatRot;
     const reelRot = seatRot;
 
     const reelX = reelPt.x;
@@ -1853,14 +1849,21 @@
     const spoolWorldX = reelX + spoolLocalX * cosR - spoolLocalY * sinR;
     const spoolWorldY = reelY + spoolLocalX * sinR + spoolLocalY * cosR;
 
-    const guideTs = [0.27, 0.41, 0.54, 0.65, 0.75, 0.83, 0.90, 0.955, 1.0];
+    const guideTs = [0.175, 0.27, 0.37, 0.47, 0.57, 0.66, 0.75, 0.83, 0.90, 0.955, 1.0];
     const guidePts = [];
     const guideBase = [];
+    // 가이드는 대 아랫면에 매달려 있음: 뒤·위에서 내려다보면 블랭크에 가려지고, 대를 세워 올려다볼수록 드러남
+    const liftView = isFighting ? clamp((game.rodLiftNorm || 0) * 0.75 + (game.rodHandleLift || 0) * 0.35, 0, 1) : 0;
+    const guideVis = [];
     for (let g = 0; g < guideTs.length; g++) {
       const gt = guideTs[g];
       const idx = clamp(Math.round(gt * steps), 0, steps);
       const gp = pts[idx];
-      const standOff = lerp(7.4, 1.6, Math.pow(gt, 0.85));
+      // 초릿대 쪽이 아래로 휘어 내려올수록(접선이 아래를 향할수록) 아랫면이 카메라 쪽으로 돌아옴
+      const curlDown = clamp(gp.ty * 1.6 + 0.1, 0, 1);
+      const vis = clamp(0.18 + liftView * 0.82 + curlDown * 0.55 * gt, 0, 1);
+      guideVis.push(vis);
+      const standOff = lerp(9.6, 1.6, Math.pow(gt, 0.7)) * lerp(0.45, 1.0, vis);
       let hx = -gp.nx * RT.guideSideW;
       let hy = -gp.ny * RT.guideSideW + RT.guideDownW;
       const hl = Math.max(0.001, Math.hypot(hx, hy));
@@ -2101,7 +2104,8 @@
       const gp = guideBase[g];
       const gx = guidePts[g].x;
       const gy = guidePts[g].y;
-      const ringR = lerp(4.4, 1.25, Math.pow(gt, 0.85));
+      const ringR = lerp(6.2, 1.25, Math.pow(gt, 0.62));
+      const ringAlpha = gt >= 0.999 ? 1 : lerp(0.22, 1, guideVis[g]);
 
       if (gt < 0.99) {
         const ang = Math.atan2(gp.ty, gp.tx);
@@ -2121,6 +2125,7 @@
 
       const ringAng = Math.atan2(gp.ty, gp.tx);
       ctx.save();
+      ctx.globalAlpha = ringAlpha;
       ctx.translate(gx, gy);
       ctx.rotate(ringAng);
       ctx.strokeStyle = gt === 1.0 ? (rPal.tipGuide || '#e2e8f0') : (rPal.guideFrame || '#94a3b8');
@@ -2188,35 +2193,12 @@
       ctx.drawImage(rImg, drawX, drawY, rDrawW, rDrawH);
       ctx.filter = 'none';
       ctx.shadowBlur = 0;
-      // 4K 절삭 가공 스풀 립(Spool Lip) & 로터 베일 메탈릭 스페큘러 하이라이트
-      const spX = drawX + rDrawW * 0.34;
-      const spY = drawY + rDrawH * 0.22;
-      const rTier = rlPal.tier || 0;
-      ctx.strokeStyle = rlPal.spoolLip;
-      ctx.globalAlpha = rTier >= 2 ? 0.84 : 0.66;
-      ctx.lineWidth = rTier >= 2 ? 1.8 : 1.45;
-      ctx.beginPath();
-      ctx.ellipse(spX, spY, rDrawW * 0.17, rDrawH * 0.048, -0.08, Math.PI * 0.08, Math.PI * 0.92);
-      ctx.stroke();
-      ctx.strokeStyle = rlPal.accent;
-      ctx.globalAlpha = rTier >= 2 ? 0.86 : 0.72;
-      ctx.lineWidth = rTier >= 2 ? 1.35 : 1.05;
-      ctx.beginPath();
-      ctx.ellipse(spX, spY + rDrawH * 0.12, rDrawW * 0.16, rDrawH * 0.044, -0.08, Math.PI * 0.04, Math.PI * 0.96);
-      ctx.stroke();
-      if (rTier >= 1 && rlPal.bailRim) {
-        ctx.strokeStyle = rlPal.bailRim;
-        ctx.globalAlpha = rTier >= 3 ? 0.82 : 0.62;
-        ctx.lineWidth = rTier >= 3 ? 1.5 : 1.15;
-        ctx.beginPath();
-        ctx.arc(drawX + rDrawW * 0.36, drawY + rDrawH * 0.34, rDrawW * 0.21, -Math.PI * 0.78, -Math.PI * 0.16);
-        ctx.stroke();
-      }
+      // 실사 릴 사진에는 금속 반사광이 이미 들어 있어 별도 덧그림 없음
       ctx.restore();
 
       if (game.reelPower > 0.08 || game.dragSlipping) {
-        const glintY = drawY + rDrawH * (0.14 + 0.08 * Math.sin(game.reelSpin * 1.4));
-        const glintX = drawX + rDrawW * 0.33;
+        const glintY = drawY + rDrawH * (reelSpec.spoolYRatio + 0.10 + 0.08 * Math.sin(game.reelSpin * 1.4));
+        const glintX = drawX + rDrawW * reelSpec.spoolXRatio;
         const gRgb = rlPal.glintRgb || '255, 255, 255';
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
