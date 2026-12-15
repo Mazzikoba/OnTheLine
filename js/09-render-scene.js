@@ -1983,10 +1983,10 @@
     // 가이드 위치: 대 끝(버트)에서의 실제 거리(m) — gt는 전장 대비 비율(크기·굵기 보간용)
     const guideTs = rodSpec.guidesM.map(m => m / rodSpec.lengthM);
     // 가이드별 단면 회전각(도): 낚싯대 단면 원을 기준으로 매달린 위치를 오른쪽으로 돌림 (1번 → 11번)
-    const GUIDE_ROLL_DEG = [42, 35, 28, 21, 14, 7, 0, 0, 0, 0, 0];
+    const GUIDE_ROLL_DEG = [42, 35, 28, 21, 14, 7, 0, 0, 0, 0, 0, 0, 0];
     // 가이드 링 반지름·다리 높이(1번 → 11번): 릴 쪽 1번이 크고 높으며 원줄이 완만한 원뿔로 모임
-    const GUIDE_RING = [7.4, 6.0, 4.9, 4.0, 3.3, 2.8, 2.4, 2.05, 1.75, 1.5, 1.25];
-    const GUIDE_STAND = [17.0, 13.5, 10.8, 8.6, 6.9, 5.6, 4.6, 3.8, 3.1, 2.6, 2.4];
+    const GUIDE_RING = [7.4, 6.0, 4.9, 4.0, 3.3, 2.8, 2.4, 2.1, 1.85, 1.65, 1.5, 1.38, 1.25];
+    const GUIDE_STAND = [17.0, 13.5, 10.8, 8.6, 6.9, 5.6, 4.6, 3.9, 3.3, 2.9, 2.6, 2.45, 2.4];
     // 실제 거리(m) → 원근 곡선 위 지점 (대 매퍼의 길이 표 재사용, 프레임당 추가 샘플링 없음)
     function pointAtLenFrac(frac) {
       const gp = RM.pointAt(frac * rodSpec.lengthM);
@@ -1998,18 +1998,16 @@
     for (let g = 0; g < guideTs.length; g++) {
       const gt = guideTs[g];
       const gp = pointAtLenFrac(gt);
-      // 매달림 방향 = 1인칭 기준 대 아랫면 = 중력(화면 아래) 방향. 대와 나란한 성분은 빼서 대 '밑'으로 내려가게
-      let hx = -gp.tx * gp.ty, hy = 1 - gp.ty * gp.ty;
-      const hlen = Math.hypot(hx, hy);
-      // 대가 화면 안쪽(앞)으로 곧게 뻗어 거의 수직으로 보이면 '아래'가 대와 겹침 →
-      // 대 아랫면을 따라 이어지는 쪽(올라갈 땐 릴 쪽, 초릿대가 휘어 내려올 땐 휨 안쪽)으로 비켜 매달림
-      if (hlen < 0.35) { hx = gp.ty; hy = -gp.tx; } else { hx /= hlen; hy /= hlen; }
-      // 단면 원 기준 회전: 매달린 방향을 오른쪽(화면 기준 반시계)으로 지정 각도만큼 돌림
+      // 매달림 방향 = 대 자체의 좌표계 기준(대 아랫면 = 릴이 달린 쪽 법선) → 대가 휘거나 돌아가도 가이드가 대에 고정된 채 함께 움직임
+      // (예전: 화면 중력 방향 기준 + 각도에 따라 기준이 바뀌는 분기 → 휠 때 가이드가 대 주위를 오가며 따로 놂)
+      let hx = gp.ty, hy = -gp.tx;
+      // 단면 원 기준 회전: 매달린 방향을 오른쪽(화면 기준 반시계)으로 지정 각도만큼 돌림 (가이드마다 고정값)
       const roll = -(GUIDE_ROLL_DEG[g] || 0) * Math.PI / 180;
       const rhx = hx * Math.cos(roll) - hy * Math.sin(roll);
       const rhy = hx * Math.sin(roll) + hy * Math.cos(roll);
       hx = rhx; hy = rhy;
-      const standOff = gp.w * 0.5 + (GUIDE_STAND[g] || 2.4) * lerp(0.55, 1.0, clamp(hlen, 0, 1));
+      // 가이드 다리 높이도 고정 (대 두께 + 가이드별 높이)
+      const standOff = gp.w * 0.5 + (GUIDE_STAND[g] || 2.4) * 0.6;
       const isTipTop = gt >= 0.999;
       const gx = isTipTop ? gp.x + hx * (gp.w * 0.5 + 0.8) : gp.x + hx * standOff;
       const gy = isTipTop ? gp.y + hy * (gp.w * 0.5 + 0.8) : gp.y + hy * standOff;
@@ -2038,9 +2036,15 @@
       : 'rgba(226, 232, 240, 0.62)';
     ctx.lineWidth = 1.05;
     ctx.beginPath();
+    // 릴 → 1번 가이드는 곧은 줄, 가이드 사이는 링을 정확히 지나는 부드러운 곡선(Catmull-Rom)으로 대 휨을 따라감
     ctx.moveTo(spoolWorldX, spoolWorldY);
-    for (let g = 0; g < guidePts.length; g++) {
-      ctx.lineTo(guidePts[g].x, guidePts[g].y);
+    ctx.lineTo(guidePts[0].x, guidePts[0].y);
+    for (let g = 0; g < guidePts.length - 1; g++) {
+      const P0 = guidePts[Math.max(0, g - 1)], P1 = guidePts[g], P2 = guidePts[g + 1], P3 = guidePts[Math.min(guidePts.length - 1, g + 2)];
+      ctx.bezierCurveTo(
+        P1.x + (P2.x - P0.x) / 6, P1.y + (P2.y - P0.y) / 6,
+        P2.x - (P3.x - P1.x) / 6, P2.y - (P3.y - P1.y) / 6,
+        P2.x, P2.y);
     }
     ctx.stroke();
 
