@@ -1830,9 +1830,16 @@
     // 릴풋은 릴시트에 직결 고정: 스풀 축이 정확히 낚싯대(1번 가이드) 방향을 향하도록 seatRot에 일치
     const rawSeatRot = rodTanAng + Math.PI / 2;
     const RT = TUNING.rod;
-    // 릴은 릴시트에 고정된 한 몸: 보간 없이 낚싯대 각도를 그대로 따름 (캐스팅 순간 미끄러짐 방지)
+    // 릴시트는 낚싯대 각도를 그대로 따름 (캐스팅 순간에도 한 몸)
     const seatRot = rawSeatRot;
+    // 1인칭 시점: 릴은 대 밑에 매달린 뒷모습(스풀은 바다 쪽, 핸들은 왼쪽). 대가 향하는 방향과 완전히 같은 각도로 회전
     const reelRot = seatRot;
+    // 대를 들어 올린 정도(파이팅 중 들기 + 캐스팅 때 뒤로 젖힘) → 릴 앞부분(스풀 쪽)도 같은 만큼 들림
+    const rodRaise = (isFighting
+      ? clamp((game.rodLiftNorm || 0) * 0.7 + (game.rodHandleLift || 0) * 0.5, 0, 1)
+      : clamp(game.castCharge || 0, 0, 1) * 0.8);
+    // 앞이 들리면 뒷부분이 아래·앞으로 내려와 몸통이 세로로 늘어나 보임 (릴풋 기준)
+    const reelPitchScale = 1 + rodRaise * 0.32;
 
     const reelX = reelPt.x;
     const reelY = reelPt.y;
@@ -1843,34 +1850,58 @@
       : 64;
 
     const spoolLocalX = (reelSpec.spoolXRatio - reelSpec.footXRatio) * rDrawW;
-    const spoolLocalY = (reelSpec.spoolYRatio - reelSpec.footYRatio) * rDrawH;
+    // 스풀은 릴 앞쪽에 있어 앞이 들릴수록 릴풋(대) 쪽으로 붙어 올라감
+    const spoolLocalY = (reelSpec.spoolYRatio - reelSpec.footYRatio) * rDrawH * (1 - rodRaise * 0.45);
     const cosR = Math.cos(reelRot);
     const sinR = Math.sin(reelRot);
     const spoolWorldX = reelX + spoolLocalX * cosR - spoolLocalY * sinR;
     const spoolWorldY = reelY + spoolLocalX * sinR + spoolLocalY * cosR;
 
-    const guideTs = [0.175, 0.27, 0.37, 0.47, 0.57, 0.66, 0.75, 0.83, 0.90, 0.955, 1.0];
+    // 가이드 배치: 곡선 수식 비율이 아니라 '실제 대 길이'를 따라 배치 (휘어도 간격 유지, 초릿대 쪽이 촘촘)
+    const guideTs = [0.27, 0.36, 0.45, 0.535, 0.615, 0.69, 0.76, 0.825, 0.885, 0.94, 1.0];
+    // 가이드별 단면 회전각(도): 낚싯대 단면 원을 기준으로 매달린 위치를 오른쪽으로 돌림 (1번 → 11번)
+    const GUIDE_ROLL_DEG = [42, 35, 28, 21, 14, 7, 0, 0, 0, 0, 0];
+    const dense = [];
+    let denseLen = 0;
+    for (let i = 0; i <= 240; i++) {
+      const dp = cubicPt(p0, p1, p2, p3, i / 240);
+      if (i > 0) denseLen += Math.hypot(dp.x - dense[i - 1].x, dp.y - dense[i - 1].y);
+      dense.push({ x: dp.x, y: dp.y, t: i / 240, s: denseLen });
+    }
+    // 릴시트 위치(seatT)부터 초릿대 끝까지를 실제 길이 비율로 나눠 가이드 지점 계산
+    const seatIdx = Math.round(seatT * 240);
+    const seatS = dense[seatIdx].s;
+    function pointAtLenFrac(frac) {
+      const target = lerp(seatS, denseLen, clamp((frac - seatT) / (1 - seatT), 0, 1));
+      let i = seatIdx;
+      while (i < 240 && dense[i + 1].s < target) i++;
+      const A = dense[i], B = dense[Math.min(240, i + 1)];
+      const k = B.s > A.s ? (target - A.s) / (B.s - A.s) : 0;
+      const tx0 = B.x - A.x, ty0 = B.y - A.y, tl = Math.max(0.001, Math.hypot(tx0, ty0));
+      const tParam = lerp(A.t, B.t, k);
+      const w = pts[clamp(Math.round(tParam * steps), 0, steps)].w;
+      return { x: lerp(A.x, B.x, k), y: lerp(A.y, B.y, k), tx: tx0 / tl, ty: ty0 / tl, w, t: tParam };
+    }
     const guidePts = [];
     const guideBase = [];
-    // 가이드는 대 아랫면에 매달려 있음: 뒤·위에서 내려다보면 블랭크에 가려지고, 대를 세워 올려다볼수록 드러남
-    const liftView = isFighting ? clamp((game.rodLiftNorm || 0) * 0.75 + (game.rodHandleLift || 0) * 0.35, 0, 1) : 0;
-    const guideVis = [];
     for (let g = 0; g < guideTs.length; g++) {
       const gt = guideTs[g];
-      const idx = clamp(Math.round(gt * steps), 0, steps);
-      const gp = pts[idx];
-      // 초릿대 쪽이 아래로 휘어 내려올수록(접선이 아래를 향할수록) 아랫면이 카메라 쪽으로 돌아옴
-      const curlDown = clamp(gp.ty * 1.6 + 0.1, 0, 1);
-      const vis = clamp(0.18 + liftView * 0.82 + curlDown * 0.55 * gt, 0, 1);
-      guideVis.push(vis);
-      const standOff = lerp(9.6, 1.6, Math.pow(gt, 0.7)) * lerp(0.45, 1.0, vis);
-      let hx = -gp.nx * RT.guideSideW;
-      let hy = -gp.ny * RT.guideSideW + RT.guideDownW;
-      const hl = Math.max(0.001, Math.hypot(hx, hy));
-      hx /= hl; hy /= hl;
+      const gp = pointAtLenFrac(gt);
+      // 매달림 방향 = 1인칭 기준 대 아랫면 = 중력(화면 아래) 방향. 대와 나란한 성분은 빼서 대 '밑'으로 내려가게
+      let hx = -gp.tx * gp.ty, hy = 1 - gp.ty * gp.ty;
+      const hlen = Math.hypot(hx, hy);
+      // 대가 화면 안쪽(앞)으로 곧게 뻗어 거의 수직으로 보이면 '아래'가 대와 겹침 →
+      // 대 아랫면을 따라 이어지는 쪽(올라갈 땐 릴 쪽, 초릿대가 휘어 내려올 땐 휨 안쪽)으로 비켜 매달림
+      if (hlen < 0.35) { hx = gp.ty; hy = -gp.tx; } else { hx /= hlen; hy /= hlen; }
+      // 단면 원 기준 회전: 매달린 방향을 오른쪽(화면 기준 반시계)으로 지정 각도만큼 돌림
+      const roll = -(GUIDE_ROLL_DEG[g] || 0) * Math.PI / 180;
+      const rhx = hx * Math.cos(roll) - hy * Math.sin(roll);
+      const rhy = hx * Math.sin(roll) + hy * Math.cos(roll);
+      hx = rhx; hy = rhy;
+      const standOff = gp.w * 0.5 + lerp(11.5, 2.4, Math.pow(gt, 0.8)) * lerp(0.55, 1.0, clamp(hlen, 0, 1));
       const isTipTop = gt >= 0.999;
-      const gx = isTipTop ? gp.x + hx * 0.8 : gp.x + hx * standOff;
-      const gy = isTipTop ? gp.y + hy * 0.8 : gp.y + hy * standOff;
+      const gx = isTipTop ? gp.x + hx * (gp.w * 0.5 + 0.8) : gp.x + hx * standOff;
+      const gy = isTipTop ? gp.y + hy * (gp.w * 0.5 + 0.8) : gp.y + hy * standOff;
       guidePts.push({ x: gx, y: gy });
       guideBase.push(gp);
       if (!isTipTop) {
@@ -1900,6 +1931,72 @@
     }
     ctx.stroke();
 
+
+    // [아래 레이어] 가이드 링 — 대 밑에 매달려 있으므로 블랭크보다 먼저 그려 대에 자연스럽게 가려짐
+    const rPalG = (window.__getRodPalette ? window.__getRodPalette() : null) || {};
+    for (let g = 0; g < guideTs.length; g++) {
+      const gt = guideTs[g];
+      const gp = guideBase[g];
+      const gx = guidePts[g].x;
+      const gy = guidePts[g].y;
+      const ringR = lerp(6.2, 1.25, Math.pow(gt, 0.62));
+      const ringAng = Math.atan2(gp.ty, gp.tx);
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.rotate(ringAng);
+      ctx.strokeStyle = gt === 1.0 ? (rPalG.tipGuide || '#e2e8f0') : (rPalG.guideFrame || '#94a3b8');
+      ctx.lineWidth = lerp(1.9, 1.05, gt);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, safeR(ringR * 0.62), safeR(ringR), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = '#0b111b';
+      ctx.lineWidth = lerp(0.95, 0.5, gt);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, safeR(ringR * 0.46), safeR(ringR * 0.78), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.84)';
+      ctx.beginPath();
+      ctx.arc(-ringR * 0.15, -ringR * 0.72, Math.max(0.55, ringR * 0.18), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // [아래 레이어] 실사 릴 본체 — 대 밑에 매달리므로 블랭크보다 먼저 그려 릴풋 윗부분은 대에 가려짐
+    if (REAL_ASSETS.reelReady) {
+      ctx.save();
+      ctx.translate(reelX, reelY);
+      ctx.rotate(reelRot);
+      ctx.scale(1, reelPitchScale);
+      const reelJolt = game.dragSlipping ? Math.sin(game.time * 68) * 0.85 : 0;
+      const drawX = -reelSpec.footXRatio * rDrawW - 1.2;
+      const drawY = -reelSpec.footYRatio * rDrawH + reelJolt;
+
+      const rlPal = (window.__getReelPalette ? window.__getReelPalette() : null) || {
+        filter: 'contrast(1.06)', spoolLip: '#e2e8f0', accent: 'rgba(203,213,225,0.45)', hood: ['#475569', '#94a3b8', '#1e293b']
+      };
+      ctx.save();
+      ctx.shadowBlur = 0;
+      if (rlPal.filter) ctx.filter = rlPal.filter;
+      ctx.drawImage(rImg, drawX, drawY, rDrawW, rDrawH);
+      ctx.filter = 'none';
+      ctx.shadowBlur = 0;
+      // 실사 릴 사진에는 금속 반사광이 이미 들어 있어 별도 덧그림 없음
+      ctx.restore();
+
+      if (game.reelPower > 0.08 || game.dragSlipping) {
+        const glintY = drawY + rDrawH * (reelSpec.spoolYRatio + 0.10 + 0.08 * Math.sin(game.reelSpin * 1.4));
+        const glintX = drawX + rDrawW * reelSpec.spoolXRatio;
+        const gRgb = rlPal.glintRgb || '255, 255, 255';
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = game.dragSlipping ? 'rgba(254, 240, 138, 0.56)' : `rgba(${gRgb}, ${(rlPal.tier >= 2 ? 0.44 : 0.28).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.ellipse(glintX, glintY, rlPal.tier >= 2 ? 13 : 10, rlPal.tier >= 2 ? 3.2 : 2.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
 
     // 3) 낚싯대 본체 다층 입체 렌더링 (드롭 섀도우 -> 딥 블랙 베이스 -> 카본 그라데이션 -> X-랩 카본결 -> 스페큘러 광택)
     ctx.save();
@@ -2098,15 +2195,10 @@
       ctx.restore();
     }
 
-    // 5) 실사 티타늄 경사 SiC 가이드 링 — 래핑은 블랭크 위, 링은 대 아랫면에 매달린 위치
+    // 5) 가이드 래핑(실 감은 부분)만 블랭크 위에 — 링은 아래 레이어에 먼저 그려짐
     for (let g = 0; g < guideTs.length; g++) {
       const gt = guideTs[g];
       const gp = guideBase[g];
-      const gx = guidePts[g].x;
-      const gy = guidePts[g].y;
-      const ringR = lerp(6.2, 1.25, Math.pow(gt, 0.62));
-      const ringAlpha = gt >= 0.999 ? 1 : lerp(0.22, 1, guideVis[g]);
-
       if (gt < 0.99) {
         const ang = Math.atan2(gp.ty, gp.tx);
         const wLen = lerp(3.5, 0.85, gt);
@@ -2123,26 +2215,6 @@
         ctx.restore();
       }
 
-      const ringAng = Math.atan2(gp.ty, gp.tx);
-      ctx.save();
-      ctx.globalAlpha = ringAlpha;
-      ctx.translate(gx, gy);
-      ctx.rotate(ringAng);
-      ctx.strokeStyle = gt === 1.0 ? (rPal.tipGuide || '#e2e8f0') : (rPal.guideFrame || '#94a3b8');
-      ctx.lineWidth = lerp(1.9, 1.05, gt);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, safeR(ringR * 0.62), safeR(ringR), 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.strokeStyle = '#0b111b';
-      ctx.lineWidth = lerp(0.95, 0.5, gt);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, safeR(ringR * 0.46), safeR(ringR * 0.78), 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.84)';
-      ctx.beginPath();
-      ctx.arc(-ringR * 0.15, -ringR * 0.72, Math.max(0.55, ringR * 0.18), 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
     }
 
     // 티어 2+ 초릿대 끝단 시인성 & 프레스티지 오라 (밤바다 초릿대 시인성 보강)
@@ -2176,39 +2248,6 @@
     seatGrad.addColorStop(1, sb[2]);
     ctx.fillStyle = seatGrad;
     ctx.fillRect(-5.6, -16.5, 11.0, 33.0);
-
-    // 2) 실사 LB 릴 본체 (릴풋이 대 아랫면 릴시트에 정확히 평행 밀착, 스풀은 1번 가이드 정방향)
-    if (REAL_ASSETS.reelReady) {
-      const reelJolt = game.dragSlipping ? Math.sin(game.time * 68) * 0.85 : 0;
-      const drawX = -reelSpec.footXRatio * rDrawW - 1.2;
-      const drawY = -reelSpec.footYRatio * rDrawH + reelJolt;
-
-      const rlPal = (window.__getReelPalette ? window.__getReelPalette() : null) || {
-        filter: 'contrast(1.06)', spoolLip: '#e2e8f0', accent: 'rgba(203,213,225,0.45)', hood: ['#475569', '#94a3b8', '#1e293b']
-      };
-      ctx.save();
-      // opt: 릴 이미지 shadowBlur 제거
-      ctx.shadowBlur = 0;
-      if (rlPal.filter) ctx.filter = rlPal.filter;
-      ctx.drawImage(rImg, drawX, drawY, rDrawW, rDrawH);
-      ctx.filter = 'none';
-      ctx.shadowBlur = 0;
-      // 실사 릴 사진에는 금속 반사광이 이미 들어 있어 별도 덧그림 없음
-      ctx.restore();
-
-      if (game.reelPower > 0.08 || game.dragSlipping) {
-        const glintY = drawY + rDrawH * (reelSpec.spoolYRatio + 0.10 + 0.08 * Math.sin(game.reelSpin * 1.4));
-        const glintX = drawX + rDrawW * reelSpec.spoolXRatio;
-        const gRgb = rlPal.glintRgb || '255, 255, 255';
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.fillStyle = game.dragSlipping ? 'rgba(254, 240, 138, 0.56)' : `rgba(${gRgb}, ${(rlPal.tier >= 2 ? 0.44 : 0.28).toFixed(2)})`;
-        ctx.beginPath();
-        ctx.ellipse(glintX, glintY, rlPal.tier >= 2 ? 13 : 10, rlPal.tier >= 2 ? 3.2 : 2.4, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    }
 
     // 3) 상·하단 금속 고정 후드 & 샴페인 골드 잠금 링 (릴풋 양끝을 실제로 물어 고정)
     const rlHood = (window.__getReelPalette ? window.__getReelPalette().hood : null) || ['#475569', '#94a3b8', '#1e293b'];

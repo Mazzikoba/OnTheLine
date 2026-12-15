@@ -39,7 +39,7 @@
       dMain: 8.2,
       kTip: 115,
       dTip: 7.2,
-      reelSeatT: 0.095,
+      reelSeatT: 0.17,
       jointColor: '#b91c1c',
       blankColor: '#1e293b',
       tipColor: '#0f172a'
@@ -52,11 +52,11 @@
       name: '플래그십 LB 2500',
       dragThreshold: 82,
       retrieveMult: 1.0,
-      footXRatio: 0.986,
-      footYRatio: 0.562,
-      spoolXRatio: 0.516,
-      spoolYRatio: 0.138,
-      drawHeight: 96,
+      footXRatio: 0.714,
+      footYRatio: 0.010,
+      spoolXRatio: 0.711,
+      spoolYRatio: 0.291,
+      drawHeight: 104,
       spriteKey: 'reel'
     }
   };
