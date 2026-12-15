@@ -247,3 +247,40 @@
     /* 장비 마감 스킨 프리뷰 스와치 (실사 질감 미니 프리뷰) */
 
   
+
+/* ---------- 타이틀 저작권 표기 (NoJam25 Studio) ---------- */
+#titleScreen .title-gate { bottom: max(58px, calc(env(safe-area-inset-bottom) + 46px)); }
+.title-copy {
+  position: absolute;
+  left: 0; right: 0;
+  bottom: max(13px, calc(env(safe-area-inset-bottom) + 4px));
+  z-index: 6;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  pointer-events: none; user-select: none; -webkit-user-select: none;
+  animation: tcFade 1.6s 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tc-studio {
+  display: flex; align-items: center; gap: 8px;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-size: 10.5px; letter-spacing: 0.42em; line-height: 1;
+  padding-left: 0.42em;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+}
+.tc-mark {
+  font-weight: 700;
+  background: linear-gradient(180deg, #fff4d8 0%, #f1cf86 55%, #b98a3e 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.55));
+}
+.tc-name { font-weight: 400; color: rgba(238, 243, 250, 0.78); }
+.tc-rule {
+  width: 26px; height: 1px;
+  background: linear-gradient(90deg, rgba(241, 207, 134, 0), rgba(241, 207, 134, 0.75));
+}
+.tc-studio .tc-rule:last-child { transform: scaleX(-1); }
+.tc-legal {
+  font-size: 9.5px; letter-spacing: 0.08em;
+  color: rgba(203, 213, 225, 0.52);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+@keyframes tcFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
