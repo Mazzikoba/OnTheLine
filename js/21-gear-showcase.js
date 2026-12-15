@@ -80,7 +80,8 @@
     const thumbCache = new Map();
 
     // 실제 인게임 낚싯대(drawDiagonalIsoRod)를 전체(손잡이 끝~릴시트~초릿대 끝)가 한눈에 들어오도록 축소 렌더링
-    function renderRealRodToCtx(targetCtx, w, h, rodSkinId, t) {
+    // tierKey: 보여줄 낚싯대 등급 (없으면 장착 중인 등급), rodSkinId: 포인트 색 스킨
+    function renderRealRodToCtx(targetCtx, w, h, rodSkinId, t, tierKey) {
       const prevCtx = ctx;
       const prevRodSkin = seasonProfile.rodSkin;
       const prevReelRot = game._smoothReelRot;
@@ -107,6 +108,7 @@
           p3: { x: vw * 0.04, y: vh * 0.27 + sway }
         };
         game._rodShowcase = true;
+        game._rodShowTier = tierKey || null;
         const showSpec = Object.assign({}, getActiveRod(), { perspK: 0.02, viewStartM: 0 });
         const showSeatT = makeRodMapper(rodGeo.p0, rodGeo.p1, rodGeo.p2, rodGeo.p3, showSpec).tAt(showSpec.reelSeatM);
         const seatPt = cubicPt(rodGeo.p0, rodGeo.p1, rodGeo.p2, rodGeo.p3, showSeatT);
@@ -118,6 +120,7 @@
         console.warn('[gear preview rod]', e);
       } finally {
         game._rodShowcase = false;
+        game._rodShowTier = null;
         ctx = prevCtx;
         seasonProfile.rodSkin = prevRodSkin;
         game._smoothReelRot = prevReelRot;
@@ -279,7 +282,7 @@
   window.__setGearPreview = function(type, id, unlocked) {
       previewState.type = type || 'rod';
       previewState.id = id;
-      previewState.unlocked = !!unlocked; previewState.spotOverride = null;
+      previewState.unlocked = !!unlocked; previewState.spotOverride = null; previewState.rodTier = null;
 
       const list = type === 'rod' ? ROD_SKINS : type === 'reel' ? REEL_SKINS : type === 'float' ? FLOAT_SKINS : RULER_SKINS;
       const item = (list || []).find((x) => x.id === id) || (list && list[0]);
@@ -409,7 +412,7 @@
 
       drawShowcaseStage(w, h);
       if (previewState.type === 'rod') {
-        renderRealRodToCtx(pCtx, w, h, previewState.id, t);
+        renderRealRodToCtx(pCtx, w, h, previewState.id, t, previewState.rodTier);
       } else if (previewState.type === 'reel') {
         renderRealReelToCtx(pCtx, w, h, previewState.id, t);
       } else if (previewState.type === 'float') {
@@ -427,6 +430,9 @@
       const pal = TIER_PALETTES[item.tier] || TIER_PALETTES.common;
       previewState.type = item.slot;
       previewState.id = (item.slot === 'line' || item.slot === 'hook') ? item.tier : (pal[item.slot] || 'classic');
+      // 낚싯대는 아이템 등급 모양 + 지금 고른 스킨 포인트 색으로 미리보기
+      previewState.rodTier = item.slot === 'rod' ? item.tier : null;
+      if (item.slot === 'rod') previewState.id = seasonProfile.rodSkin || 'classic';
       previewState.unlocked = true;
       previewState.spotOverride = pal.spot;
       const tEl = document.getElementById('gearStageTitle');
@@ -454,7 +460,7 @@
       rg.addColorStop(0, `rgba(${pal.spot}, 0.28)`); rg.addColorStop(1, 'rgba(4, 9, 18, 0.92)');
       c2.fillStyle = rg; c2.fillRect(0, 0, w, h);
       const skinId = pal[slot] || 'classic';
-      if (slot === 'rod') renderRealRodToCtx(c2, w, h, skinId, 0);
+      if (slot === 'rod') renderRealRodToCtx(c2, w, h, seasonProfile.rodSkin || 'classic', 0, tierKey);
       else if (slot === 'reel') renderRealReelToCtx(c2, w, h, skinId, 0);
       else if (slot === 'float') renderRealFloatToCtx(c2, w, h, skinId, 0, 1.35);
       else if (slot === 'ruler') renderRealRulerToCtx(c2, w, h, skinId, 0, true);

@@ -34,34 +34,59 @@
     return cv;
   }
 
-  /* 실사 낚싯대 텍스처 (가로로 미리 돌려둔 띠 이미지: x = 대 끝에서 멀어지는 방향, 위쪽 = 광원 쪽)
-     - rod_butt: 버트캡~릴시트~원대 하단 (0 ~ 약 0.98m), 1m당 BUTT_PPM px
-     - rod_blank: 카본 블랭크 반복 타일 */
+  /* 실사 낚싯대 텍스처 — 장착한 낚싯대 등급별 (가로로 미리 돌려둔 띠 이미지: x = 버트캡에서 멀어지는 방향, 위쪽 = 광원 쪽)
+     - rod_butt_tN: 버트캡~릴시트~원대 하단 (0 ~ 약 1.09m), 1m당 BUTT_PPM px, 릴시트 중심 = 0.55m
+     - rod_butt_tN_mask: 금속 링·후드 위치 (스킨 포인트 색이 들어가는 곳)
+     - rod_blank_tN: 블랭크 반복 타일
+     등급: 0 일반 NEXFISH · 1 고급 SEAWORKS · 2 희귀 TIDELINE · 3 영웅 AQUARISE · 4 전설 DEEPSTRIKE */
+  const ROD_TIER_KEYS = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
   const ROD_TEX = {
-    butt: Object.assign(new Image(), { decoding: 'async', src: './assets/img/rod_butt.webp' }),
-    blank: Object.assign(new Image(), { decoding: 'async', src: './assets/img/rod_blank.webp' }),
-    BUTT_PPM: 1623,        // 손잡이 이미지 1m당 픽셀
-    BUTT_ROD_W: 70.8,      // 손잡이 이미지의 그립 지름(px) = 원경(buttDiaMm)
-    BUTT_TINT_FROM: 0.78,  // 이 거리(m)부터는 블랭크 부분 → 스킨 색 입힘
-    BLANK_TUBE_W: 185,     // 블랭크 타일 속 대 지름(px)
+    tiers: ROD_TIER_KEYS.map((k, i) => ({
+      butt: Object.assign(new Image(), { decoding: 'async', src: `./assets/img/rod_butt_t${i}.webp` }),
+      mask: Object.assign(new Image(), { decoding: 'async', src: `./assets/img/rod_butt_t${i}_mask.png` }),
+      blank: Object.assign(new Image(), { decoding: 'async', src: `./assets/img/rod_blank_t${i}.webp` }),
+      gripW: [89, 89, 87, 80, 85][i],          // 손잡이 이미지의 그립 지름(px) = 원경(buttDiaMm)
+      tubeW: [105, 103, 103.5, 103, 104.5][i]  // 블랭크 타일 속 대 지름(px)
+    })),
+    BUTT_PPM: 1341.8,      // 손잡이 이미지 1m당 픽셀 (릴시트 0.55m 기준)
+    BLANK_SCALE: 0.88,     // 손잡이 사진 끝의 블랭크 굵기와 이어지도록 블랭크 전체 굵기 보정
     tinted: new Map()
   };
-  const rodTexReady = () => ROD_TEX.butt.complete && ROD_TEX.butt.naturalWidth > 0 && ROD_TEX.blank.complete && ROD_TEX.blank.naturalWidth > 0;
-  // 스킨 색을 카본 결 위에 입힌 텍스처 (스킨별로 한 번만 만들어 캐시)
-  function getTintedRodTex(img, tint, fromX) {
-    if (!tint) return img;
-    const key = img.src + '|' + tint + '|' + (fromX || 0);
+  // 지금 그릴 낚싯대 등급: 라커룸 미리보기는 그 아이템 등급, 그 외엔 장착 중인 낚싯대 등급
+  function activeRodTierIdx() {
+    let key = game._rodShowTier;
+    if (!key) {
+      try {
+        const g = window.RPG_GEAR && window.RPG_GEAR.getState ? window.RPG_GEAR.getState() : null;
+        key = g && g.equipped && g.equipped.rod ? g.equipped.rod.tier : 'common';
+      } catch (_) { key = 'common'; }
+    }
+    return Math.max(0, ROD_TIER_KEYS.indexOf(key));
+  }
+  const texOk = (im) => im.complete && im.naturalWidth > 0;
+  const rodTexReady = (t) => texOk(t.butt) && texOk(t.blank);
+  // 스킨 색은 금속 링·릴시트 후드(마스크)에만 아노다이징처럼 입힘 — 카본 결·글자는 사진 그대로
+  function getTintedRodButt(t, tint) {
+    if (!tint || !texOk(t.mask)) return t.butt;
+    const key = t.butt.src + '|' + tint;
     let cv = ROD_TEX.tinted.get(key);
     if (cv) return cv;
-    cv = document.createElement('canvas');
-    cv.width = img.naturalWidth; cv.height = img.naturalHeight;
-    const c = cv.getContext('2d');
-    c.drawImage(img, 0, 0);
-    c.globalCompositeOperation = 'color';
-    c.fillStyle = tint;
-    c.fillRect(fromX || 0, 0, cv.width - (fromX || 0), cv.height);
-    c.globalCompositeOperation = 'destination-in';
-    c.drawImage(img, 0, 0);
+    const w = t.butt.naturalWidth, h = t.butt.naturalHeight;
+    cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const c = cv.getContext('2d', { willReadFrequently: true });
+    c.drawImage(t.mask, 0, 0, w, h);
+    const mk = c.getImageData(0, 0, w, h).data;
+    c.clearRect(0, 0, w, h);
+    c.drawImage(t.butt, 0, 0);
+    const id = c.getImageData(0, 0, w, h), px = id.data;
+    const tr = parseInt(tint.slice(1, 3), 16), tg = parseInt(tint.slice(3, 5), 16), tb = parseInt(tint.slice(5, 7), 16);
+    for (let i = 0; i < px.length; i += 4) {
+      if (mk[i] < 128 || px[i + 3] === 0) continue;
+      const lum = (0.3 * px[i] + 0.59 * px[i + 1] + 0.11 * px[i + 2]) / 255;
+      const k = Math.min(1.6, lum * 1.35), hi = Math.pow(lum, 4) * 128;
+      px[i] = Math.min(255, tr * k + hi); px[i + 1] = Math.min(255, tg * k + hi); px[i + 2] = Math.min(255, tb * k + hi);
+    }
+    c.putImageData(id, 0, 0);
     ROD_TEX.tinted.set(key, cv);
     return cv;
   }
@@ -2152,17 +2177,53 @@
     };
 
     // 3-b') 실사 텍스처 블랭크: 실측 거리(m)에 맞춰 손잡이 사진 → 카본 블랭크 타일을 곡선을 따라 입힘
-    const useRodTex = rodTexReady();
+    const rodTier = ROD_TEX.tiers[activeRodTierIdx()];
+    const useRodTex = rodTexReady(rodTier);
     if (useRodTex) {
       const T = ROD_TEX;
-      const tint = rPal.texTint || null;
-      const buttImg = getTintedRodTex(T.butt, tint, Math.round(T.BUTT_TINT_FROM * T.BUTT_PPM));
-      const blankImg = getTintedRodTex(T.blank, tint, 0);
-      const bh = T.butt.naturalHeight, bw = T.butt.naturalWidth;
-      const kh = T.blank.naturalHeight, kw = T.blank.naturalWidth;
+      const buttImg = getTintedRodButt(rodTier, rPal.texTint || null);
+      const blankImg = rodTier.blank;
+      const bh = rodTier.butt.naturalHeight, bw = rodTier.butt.naturalWidth;
+      const kh = rodTier.blank.naturalHeight, kw = rodTier.blank.naturalWidth;
       const buttEndM = bw / T.BUTT_PPM;
-      // 이미지 1px → 화면 px (원근 깊이 반영): 그립 지름 BUTT_ROD_W px = 원경
-      const scrPerImg = (d) => (RM.wScale * rodSpecM.buttDiaMm / Math.pow(RM.depth(d), 0.85)) / T.BUTT_ROD_W * (game._rodShowcase ? 1.45 : 1);
+      // 이미지 1px → 화면 px (원근 깊이 반영): 그립 지름(gripW px) = 원경
+      const scrPerImg = (d) => (RM.wScale * rodSpecM.buttDiaMm / Math.pow(RM.depth(d), 0.85)) / rodTier.gripW * (game._rodShowcase ? 1.45 : 1);
+      // [전설 전용] 대 뒤로 은은하게 번지는 황금 후광 (스킨을 끼면 스킨 색) — 대 위를 덮지 않도록 텍스처보다 먼저 그림
+      const legendAuraRgb = rPal.texTint
+          ? [parseInt(rPal.texTint.slice(1, 3), 16), parseInt(rPal.texTint.slice(3, 5), 16), parseInt(rPal.texTint.slice(5, 7), 16)].join(',')
+          : '252, 211, 77';
+      if (activeRodTierIdx() === 4) {
+        const tm = game.time || 0;
+        const auraRgb = legendAuraRgb;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        // 1) 은은한 후광: 대 전체를 이어진 선 3겹(아래쪽일수록 겹쳐 두껍게)으로 그려 계단 없이 부드럽게,
+        //    대를 따라 그라데이션 물결이 천천히 타고 오름
+        const P0 = pts[0], P1 = pts[steps];
+        const grad = ctx.createLinearGradient(P0.x, P0.y, P1.x, P1.y);
+        for (let k = 0; k <= 10; k++) {
+          const u = k / 10;
+          const wave = 0.55 + 0.45 * Math.sin(tm * 2.2 - u * 9);
+          grad.addColorStop(u, `rgba(${auraRgb}, ${((0.10 + 0.14 * wave) * (1 - u * 0.45)).toFixed(3)})`);
+        }
+        ctx.strokeStyle = grad;
+        // 바깥으로 갈수록 넓고 옅은 4겹을 더해 가장자리가 부드럽게 사라지는 후광
+        for (const [upto, wAt] of [[1.0, 0.7], [0.55, 0.28], [0.28, 0.1]]) {
+          const n = Math.round(steps * upto);
+          const baseW = pts[Math.round(steps * wAt)].w;
+          for (const [mul, add, alpha] of [[1.25, 2, 0.55], [1.7, 4, 0.32], [2.3, 7, 0.18], [3.0, 11, 0.09]]) {
+            ctx.globalAlpha = alpha;
+            ctx.lineWidth = baseW * mul + add;
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i <= n; i++) ctx.lineTo(pts[i].x, pts[i].y);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
       let blankU = 0; // 블랭크 타일 진행 위치(px)
       for (let i = 1; i <= steps; i++) {
         const a = pts[i - 1], b = pts[i];
@@ -2181,7 +2242,7 @@
         } else {
           // 블랭크: 실제 테이퍼 굵기, 타일 결은 화면 굵기에 비례해 이어 붙임
           const wReal = Math.max(0.6, (a.w + b.w) * 0.5);
-          const dh = wReal * (kh / T.BLANK_TUBE_W);
+          const dh = wReal * T.BLANK_SCALE * (kh / rodTier.tubeW);
           const srcLen = segLen * (kh / dh);
           let u = blankU % kw;
           if (u + srcLen <= kw) {
@@ -2192,6 +2253,30 @@
             ctx.drawImage(blankImg, 0, 0, Math.max(0.5, srcLen - first), kh, segLen * f - 0.3, -dh / 2, segLen * (1 - f) + 0.6, dh);
           }
           blankU += srcLen;
+        }
+        ctx.restore();
+      }
+      // [전설 전용] 빛 알갱이 (후광은 대 뒤에 먼저 그림)
+      if (activeRodTierIdx() === 4) {
+        const tm = game.time || 0;
+        const auraRgb = legendAuraRgb;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        // 2) 빛 알갱이 4개: 손잡이에서 초릿대 쪽으로 흘러가며 깜빡임
+        for (let k = 0; k < 4; k++) {
+          const u = ((tm * 0.11 + k / 4) % 1);
+          const idx = clamp(Math.round(lerp(0.06, 0.92, u) * steps), 0, steps);
+          const p = pts[idx];
+          const side = Math.sin(tm * 3 + k * 2.1) * p.w * 0.4;
+          const px = p.x + p.nx * side, py = p.y + p.ny * side;
+          const tw = Math.pow(Math.max(0, Math.sin(u * Math.PI)), 1.5) * (0.6 + 0.4 * Math.sin(tm * 9 + k * 1.7));
+          const r = 3.2 + p.w * 0.6;
+          const g = ctx.createRadialGradient(px, py, 0, px, py, r);
+          g.addColorStop(0, `rgba(255, 248, 220, ${(0.85 * tw).toFixed(3)})`);
+          g.addColorStop(0.35, `rgba(${auraRgb}, ${(0.45 * tw).toFixed(3)})`);
+          g.addColorStop(1, `rgba(${auraRgb}, 0)`);
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       }
