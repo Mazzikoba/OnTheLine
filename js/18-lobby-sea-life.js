@@ -1,6 +1,6 @@
 /* ON THE LINE · js/18-lobby-sea-life.js — 원본 메인 스크립트 11489~11853줄. 파일 번호 순서대로 로드됨(순서 변경 금지). */
 'use strict';
-  /* ===== v94: 로비 전용 4K 실사 스프라이트 바다 생태 (실사 어선·안개 항적·집어등 / 실사 갈매기 3포즈 / 찰나 물고기 점프) ===== */
+  /* ===== 로비 전용 4K 실사 스프라이트 바다 생태 (실사 어선·안개 항적·집어등 / 실사 갈매기 3포즈 / 찰나 물고기 점프) ===== */
   (function initLobbyOceanLife() {
     const cvs = document.getElementById('lobbyLifeCanvas');
     if (!cvs) return;

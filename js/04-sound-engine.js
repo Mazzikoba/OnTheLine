@@ -1,6 +1,6 @@
 /* ON THE LINE · js/04-sound-engine.js — 원본 메인 스크립트 1088~1779줄. 파일 번호 순서대로 로드됨(순서 변경 금지). */
 'use strict';
-  /* ---------------- 리얼 사운드 엔진 v45 (신규 릴 음원 무음 자동 제거 · 심리스 루프 · 속도 연동) ---------------- */
+  /* ---------------- 리얼 사운드 엔진 (신규 릴 음원 무음 자동 제거 · 심리스 루프 · 속도 연동) ---------------- */
   const REAL_AUDIO_SRC = {
     reel: "assets/audio/reel.mp3",
     whoosh: "assets/audio/whoosh.mp3"
@@ -41,13 +41,6 @@
     const res = await fetch(src);
     if (!res.ok) throw new Error('음원 로드 실패: ' + src);
     return ac.decodeAudioData(await res.arrayBuffer());
-  }
-  function b64ToArrayBuffer(b64) {
-    const bin = atob(b64);
-    const len = bin.length;
-    const bytes = new Uint8Array(len);
-    for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
-    return bytes.buffer;
   }
 
   // "소리가 나다 안나다" 하는 긴 릴 녹음에서 무음·끊김 구간을 자동 제거하고
@@ -145,7 +138,7 @@
 
     const nCh = srcBuf.numberOfChannels;
     const outBuf = ac.createBuffer(nCh, outLen, sr);
-    // [v58] 바다 파도 배경음 피크 정규화 (모바일 스피커에서도 현장감 있게 들리도록 레벨 확보)
+    // 바다 파도 배경음 피크 정규화 (모바일 스피커에서도 현장감 있게 들리도록 레벨 확보)
     let peak = 0;
     for (let c = 0; c < nCh; c++) {
       const src = srcBuf.getChannelData(c);
@@ -218,7 +211,7 @@
     dragGain.connect(ac.destination);
     dragSrc.start(now);
 
-    // 3) 여수 바다 파도 배경음 레이어 (v58: 저역 파도 울림 보강 + 충분한 출력 확보)
+    // 3) 여수 바다 파도 배경음 레이어 (저역 파도 울림 보강 + 충분한 출력 확보)
     if (realAudio.seaBuf) {
       const seaSrc = ac.createBufferSource();
       seaSrc.buffer = realAudio.seaBuf;
@@ -332,7 +325,7 @@
     realAudio.dragBurstIntensity = Math.max(realAudio.dragBurstIntensity, intensity);
   }
 
-  // v32 #3: 카페 오션 라운지 전용 잔잔한 일렉트릭 피아노(Rhodes) 로파이 재즈 BGM
+  // 카페 오션 라운지 전용 잔잔한 일렉트릭 피아노(Rhodes) 로파이 재즈 BGM
   const _cafeBgm = { bus: null, lp: null, timer: 0, step: 0, active: false };
   const _CAFE_CHORDS = [
     [261.63, 329.63, 392.00, 493.88, 587.33], // Cmaj9
@@ -408,7 +401,7 @@
       ? lerp(0.66, 1.0, clamp((game.slowMo.currentScale - 0.25) / 0.75, 0, 1))
       : 1.0;
 
-    // 0) 여수 바다 파도 배경음 (v32 #3: 카페 로비에선 창밖처럼 아주 은은하게 저역 필터+볼륨 축소 + 잔잔한 카페 라운지 BGM)
+    // 0) 여수 바다 파도 배경음 (카페 로비에선 창밖처럼 아주 은은하게 저역 필터+볼륨 축소 + 잔잔한 카페 라운지 BGM)
     const inCafeNow = !!window.__inLobby && !window.__arenaOpen;
     if (realAudio.seaGain) {
       const baseSea = inCafeNow ? 0.09 : (game.state === 'FIGHTING' ? 0.58 : 0.95);
@@ -444,7 +437,7 @@
     if (realAudio.dragBurstTimer > 0) {
       dragInt = Math.max(dragInt, realAudio.dragBurstIntensity);
     }
-    if (game.state === 'FIGHTING') dragInt *= ftier().drag;   // v71: 드랙 비명은 40대 이상, 잔챙이는 짧은 틱 정도
+    if (game.state === 'FIGHTING') dragInt *= ftier().drag;   // 드랙 비명은 40대 이상, 잔챙이는 짧은 틱 정도
 
     let targetDragG = 0.0001;
     let targetDragRate = 1.06 * slowFactor;
@@ -521,7 +514,7 @@
   let lastSplashSound = 0;
   let lastFlapSound = 0;
 
-  // [v59] 수면 위 감성돔 꼬리치기 '파닥-파닥!' 전용 젖은 타격음 레이어
+  // 수면 위 감성돔 꼬리치기 '파닥-파닥!' 전용 젖은 타격음 레이어
   function playSurfaceFlap(intensity = 0.75) {
     const nowMs = performance.now();
     const minGap = intensity >= 0.85 ? 115 : 175;
@@ -577,7 +570,7 @@
     const ac = ensureAudio();
     if (!ac) return;
 
-    // [v59] 수면 몸부림 시 꼬리치기 파닥임 레이어를 함께 재생해 바다 배경음 위로 또렷하게 전달
+    // 수면 몸부림 시 꼬리치기 파닥임 레이어를 함께 재생해 바다 배경음 위로 또렷하게 전달
     if (intensity >= 0.45) {
       playSurfaceFlap(intensity);
     }

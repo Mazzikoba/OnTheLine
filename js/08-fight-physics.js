@@ -19,7 +19,7 @@
     const fp = getSubmergedFishPos(surf);
     const rodGeo = computeRodGeometry(game.rodAngle, game.bendPos, game.tipDipPos, 0, surf, true);
 
-    // v90: 바다 평면 기준 각도 통일 (화면 2D Y부호 역전으로 원거리/근거리 방향이 뒤집히던 버그 수정)
+    // 바다 평면 기준 각도 통일 (화면 2D Y부호 역전으로 원거리/근거리 방향이 뒤집히던 버그 수정)
     const lineDx = rodGeo.tipX - fp.x;
     const lineDy = Math.max(90, Math.abs(rodGeo.tipY - fp.y) + 70);
     const lineLen = Math.max(1, Math.hypot(lineDx, lineDy));
@@ -35,7 +35,7 @@
 
     // 체급별 힘 계수 (20대: 0.80~0.94 / 30대: 0.96~1.12 / 40대: 1.15~1.30 / 50+ 특대: 1.35~1.52)
     const sizeRatio = clamp((game.fishSize - 20.0) / 36.0, 0, 1);
-    const sizeBoost = lerp(0.82, 1.50, Math.pow(sizeRatio, 1.10)) * (getActiveSpecies().powerMult || 1) * (tutorialAssist() ? 0.72 : 1) * ftier().power;   // v71: 체급별 힘
+    const sizeBoost = lerp(0.82, 1.50, Math.pow(sizeRatio, 1.10)) * (getActiveSpecies().powerMult || 1) * (tutorialAssist() ? 0.72 : 1) * ftier().power;   // 체급별 힘
 
     function enterGlideRecovery(fromCounterStagger = false, fromDiveGuard = false) {
       game.fishState = 'GLIDE';
@@ -110,7 +110,7 @@
     if (game.depthMeters < 1.6 && game.distance < 5.5 && game.distance > 1.0 && !game.lastSurfaceThrash) {
       game.lastSurfaceThrash = true;
       game.fishState = 'THRASH';
-      game.fishStateTimer = ftier().thrashSec;   // v71: 잔챙이는 짧게 파닥
+      game.fishStateTimer = ftier().thrashSec;   // 잔챙이는 짧게 파닥
       game.lastStateWasHeavy = true;
       game.shake = 10;
       game.tipDipVel += 6.5 * (0.5 + 0.5 * ftier().power);
@@ -144,7 +144,7 @@
         game.runAngleOffset = (66 + Math.random() * 14) * (Math.PI / 180);
         game.fishStateTimer = lerp(2.85, 3.55, sizeRatio) + Math.random() * 0.35;
       }
-      game.fishStateTimer *= ftier().runMul;   // v71: 잔챙이 째기는 짧게
+      game.fishStateTimer *= ftier().runMul;   // 잔챙이 째기는 짧게
       game.runPatternElapsed = 0;
       game.runPatternStep = 0;
       game.flankFlash = 1.0;
@@ -152,7 +152,7 @@
     }
 
     if (game.fishState !== game._fsPrev) { game._fsPrev = game.fishState; game._fsAge = 0; } else game._fsAge = (game._fsAge || 0) + dt;
-    if (game._fsAge > 6.0 && game.fishState !== 'GLIDE' && game.fishState !== 'TIRED') game.fishStateTimer = -1;   // v71: 한 강공격이 6초를 넘지 않게
+    if (game._fsAge > 6.0 && game.fishState !== 'GLIDE' && game.fishState !== 'TIRED') game.fishStateTimer = -1;   // 한 강공격이 6초를 넘지 않게
     game.fishStateTimer -= dt;
     if (game.fishStateTimer <= 0) {
       const r = Math.random();
@@ -174,7 +174,7 @@
         }
       } else {
         // 숨 고르기(약) 또는 탐색(중) 이후 -> 다음 강공격 또는 중견제 전개
-        if (r < 0.18 || Math.random() > ftier().heavyMul) {   // v71: 작은 고기일수록 강공격 대신 가볍게 털기
+        if (r < 0.18 || Math.random() > ftier().heavyMul) {   // 작은 고기일수록 강공격 대신 가볍게 털기
           // 중(RESIST): 가볍게 톡톡 견제하며 좌우 탐색
           game.fishState = 'RESIST';
           game.runSide = game.fishX >= 0 ? -1 : 1;
@@ -395,7 +395,7 @@
         game.bendVel += 3.8 + game.divePulseCount * 1.0;
         game.tipDipVel += 8.5 + game.divePulseCount * 2.0;
         game.depthVel += (2.2 + game.divePulseCount * 0.45) * lerp(0.85, 1.25, sizeRatio);
-        // [v56] 처박기 펄스마다 대가 수면 쪽으로 묵직하게 끌려 내려감 (줄다리기 손맛)
+        // 처박기 펄스마다 대가 수면 쪽으로 묵직하게 끌려 내려감 (줄다리기 손맛)
         const pulseTug = lerp(0.18, 0.34, sizeRatio) + game.divePulseCount * 0.04;
         game.rodLiftNorm = Math.max(0, game.rodLiftNorm - pulseTug * 0.72);
         game.rodPullDown = Math.min(0.68, (game.rodPullDown || 0) + pulseTug);
@@ -460,7 +460,7 @@
       game.headShake = lerp(game.headShake, 0.04, dt * 6);
     }
 
-    // [v57] 손잡이(즉각 반응) vs 초릿대(하중 저항) 분리 물리!
+    // 손잡이(즉각 반응) vs 초릿대(하중 저항) 분리 물리!
     // 손잡이는 내 손에 맞춰 시원하게 치켜세워지지만 초릿대는 물고기 무게에 붙들려
     // 허리가 둥글게 활처럼 휘어지고, 힘이 빠지는 순간 탄성으로 핑- 복원됨
     const rawLiftDeg = isGyroActive() ? (gyro.rawBeta - gyro.zeroBeta) : (pointer.touchLift * 24);
@@ -471,7 +471,7 @@
     // 1) 손잡이 들림: 플레이어 입력에 즉각 반응 (당기는 손맛의 기준점)
     game.rodHandleLift = lerp(game.rodHandleLift || 0, rawTargetLift, clamp(dt * 14.5, 0, 1));
 
-    // v75: 저킹(대를 확 채기) 감지 — 고기가 힘쓰는 중에 세게 감다가/빨강에서 대를 확 채면 목줄에 충격이 박힘
+    // 저킹(대를 확 채기) 감지 — 고기가 힘쓰는 중에 세게 감다가/빨강에서 대를 확 채면 목줄에 충격이 박힘
     game._reelMem = Math.max((game._reelMem || 0) - dt * 2.5, game.reelPower);
     const _hv = (game.rodHandleLift - (game._prevHL || 0)) / Math.max(dt, 1e-3);
     game._prevHL = game.rodHandleLift;
@@ -596,7 +596,7 @@
       game.pumpReelActive = true;
     }
 
-    // [v56] 임계 대치 구간(스위트 스팟: 텐션 64~89%)에서만 제압 게이지가 본격 축적됨
+    // 임계 대치 구간(스위트 스팟: 텐션 64~89%)에서만 제압 게이지가 본격 축적됨
     const inSweetSpot = (game.tension >= 64 && game.tension <= 89);
     const sweetMult = inSweetSpot ? 1.0 : (game.tension >= 52 ? 0.38 : 0.18);
     let activeStandoffRatio = 0;
@@ -681,7 +681,7 @@
       game.counterProgress = lerp(game.counterProgress || 0, 0, dt * 6);
     }
 
-    // [v56] 대치 상태 진행도 보간 + 힘겨루기 중 간헐 드랙 틱(틱-틱-찌익!) 피드백
+    // 대치 상태 진행도 보간 + 힘겨루기 중 간헐 드랙 틱(틱-틱-찌익!) 피드백
     game.standoffLevel = lerp(game.standoffLevel || 0, activeStandoffRatio, dt * 8.5);
     if (game.standoffLevel > 0.16 && game.tension >= 64 && !game.dragSlipping) {
       game.dragTickTimer = (game.dragTickTimer || 0) - dt;
@@ -820,7 +820,7 @@
     game.fishRoll = lerp(game.fishRoll, targetRoll, dt * 7);
     game.fishSwimPhase += swimFreq * dt;
 
-    // [v49] 전 구간 '대 세워 버티기(1호대 허리 탄성 제동)' — 릴을 무리하게 감지 않고 대를 뒤로 당겨 버티면 충격 흡수 + 제동 + 체력 역소모
+    // 전 구간 '대 세워 버티기(1호대 허리 탄성 제동)' — 릴을 무리하게 감지 않고 대를 뒤로 당겨 버티면 충격 흡수 + 제동 + 체력 역소모
     const rodHoldActive = !isPassiveState && game.rodLiftNorm >= 0.28 && game.reelPower <= 0.38;
     const rodHoldStrength = rodHoldActive ? clamp((game.rodLiftNorm - 0.24) / 0.68, 0.25, 1.0) : 0;
     if (rodHoldActive) {
@@ -881,7 +881,7 @@
       vibrate([34, 32, 46], 3, 125);
     }
 
-    // [v56] 무리한 펌핑·강제 릴링 시 '되치기(반발)' 리스크!
+    // 무리한 펌핑·강제 릴링 시 '되치기(반발)' 리스크!
     // 물고기가 아직 힘이 넘치는 강공격(DIVE_3/RUN_SIDE) 중에 성급하게 릴을 강하게 감으면 역습으로 줄이 확 풀림
     const recklessForce = isHeavyAttack && game.fishStamina > 24 && (
       game.reelPower > 0.46 || (game.tension > 78 && game.reelPower > 0.34)
@@ -916,7 +916,7 @@
     }
 
     // 대를 들고 버티는 중에는 절대 줄이 터지지 않으며, 무리한 강제 릴링(>0.42) 시에만 위험 누적 (2.5초 여유)
-    // v73: 게이지 빨강(92%↑)에서 감고 있으면 위험 누적 — 텐션이 높을수록 빨리 차고(99%면 2배), 빨강에서 내려와도 천천히 빠짐(누적형)
+    // 게이지 빨강(92%↑)에서 감고 있으면 위험 누적 — 텐션이 높을수록 빨리 차고(99%면 2배), 빨강에서 내려와도 천천히 빠짐(누적형)
     // 특대물(50cm+) 강돌진·처박기 중 돌발 수중여 쓸림/헤드쉐이크 충격
     const _isMonsterTier = (game.fishTier || 0) >= 3;
     if (_isMonsterTier && (game.fishState === 'RUN_SIDE' || game.fishState === 'DIVE_3') && Math.random() < 0.24 * dt) {
@@ -942,7 +942,7 @@
         effDt = Math.max(0, dt - game._legLineSaveRem);
         game._legLineSaveRem = Math.max(0, game._legLineSaveRem - dt);
       }
-      game.dangerTime += effDt * overK * reelK * ftier().snap;      // v74: 큰 고기일수록 빨리 터짐
+      game.dangerTime += effDt * overK * reelK * ftier().snap;      // 큰 고기일수록 빨리 터짐
     } else {
       game.dangerTime = Math.max(0, game.dangerTime - dt * ((rodHoldActive && game.tension < 85) ? 1.3 : (game.reelPower > 0.6 ? 0.0 : (game.tension >= 85 ? 0.35 : 0.7))));
     }
@@ -1027,7 +1027,7 @@
     if (game.reelPower > 0.08) {
       const alignBonus = lerp(1.30, 0.66, clamp((oppose + 1) * 0.5, 0, 1));
       const zoneReelScale = isCloseZone ? 0.84 : (isMidZone ? 0.88 : 0.95);
-      const sizePullPenalty = lerp(1.16, 0.78, sizeRatio) * ftier().reelMul * ((game.fishTier || 0) < 2 ? lerp([1.10, 1.06][game.fishTier || 0], [0.90, 1.02][game.fishTier || 0], clamp((game.fishSize - [20, 30][game.fishTier || 0]) / 10, 0, 1)) : 1);   // v72: 잔챙이는 술술, 같은 체급 안에서도 큰 놈은 묵직
+      const sizePullPenalty = lerp(1.16, 0.78, sizeRatio) * ftier().reelMul * ((game.fishTier || 0) < 2 ? lerp([1.10, 1.06][game.fishTier || 0], [0.90, 1.02][game.fishTier || 0], clamp((game.fishSize - [20, 30][game.fishTier || 0]) / 10, 0, 1)) : 1);   // 잔챙이는 술술, 같은 체급 안에서도 큰 놈은 묵직
       // 1분(60~80초) 이상 일진일퇴 힘싸움 회수 밸런스: 숨 고르기(1.85)/지침(2.55) 땐 묵직하게 감기고, 강공격(0.62) 땐 버티기 위주!
       const stateBasePull = game.fishState === 'TIRED'
         ? 2.60
@@ -1109,11 +1109,11 @@
     if (game.depthMeters < 1.8 && game.fishState !== 'TIRED' && game.fishState !== 'GLIDE' && Math.random() < dt * 16) {
       spawnSplash(surfNow.x, surfNow.y, 2, 0.75);
       if (Math.random() < 0.4) spawnFoamBurst(surfNow.x, surfNow.y, surfNow.scale * 0.85);
-      // [v59] 수면 근처 저항(RUN_SIDE/RESIST/DIVE_3/THRASH) 시 파닥파닥 물보라 사운드 연속 재생!
+      // 수면 근처 저항(RUN_SIDE/RESIST/DIVE_3/THRASH) 시 파닥파닥 물보라 사운드 연속 재생!
       const surfInt = clamp(lerp(0.95, 0.58, game.depthMeters / 1.8), 0.55, 1.0);
       playWaterThrash(surfInt);
     } else if (game.depthMeters <= 0.95 && Math.random() < dt * 7.5) {
-      // [v59] 수면 바로 위 부상(GLIDE/TIRED/랜딩 직전)에도 간헐적 꼬리 파닥임 소리 재생
+      // 수면 바로 위 부상(GLIDE/TIRED/랜딩 직전)에도 간헐적 꼬리 파닥임 소리 재생
       spawnSplash(surfNow.x, surfNow.y, 1, 0.55);
       playSurfaceFlap(0.55);
       if (Math.random() < 0.45) playWaterThrash(0.52);

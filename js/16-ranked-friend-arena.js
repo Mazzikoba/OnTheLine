@@ -1,6 +1,6 @@
 /* ON THE LINE · js/16-ranked-friend-arena.js — 원본 메인 스크립트 10508~11220줄. 파일 번호 순서대로 로드됨(순서 변경 금지). */
 'use strict';
-  /* ===================== v86: 랭킹전 v3 (Supabase 비동기 고스트 + 방 코드 실시간 친구 대전) ===================== */
+  /* ===================== 랭킹전 (Supabase 비동기 고스트 + 방 코드 실시간 친구 대전) ===================== */
   const SB_URL = 'https://vaeqlfwoprtsblwvjndz.supabase.co';
   const SB_KEY = 'sb_publishable_stRkYWobQKET5DiVRynwEA_PINDdYtb';
   const sbClient = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SB_URL, SB_KEY) : null;
@@ -180,7 +180,7 @@
     const plan = times.map((t, idx) => ({ t, cm: rkRollCm(ti), done: false, warned: false, bigAlert: idx === n - 1 }));
     return { name: RK_AI_NAMES[Math.floor(Math.random() * RK_AI_NAMES.length)], styleLabel: `AI · ${style.label}`, isGhost: false, plan, got: [] };
   }
-  // v90: 절제된 메탈릭 SVG 티어 엠블럼 & 1줄 네임플레이트 헬퍼
+  // 절제된 메탈릭 SVG 티어 엠블럼 & 1줄 네임플레이트 헬퍼
   const TIER_BORDERS = [
     'rgba(224,168,114,0.34)', 'rgba(226,232,240,0.34)', 'rgba(250,204,21,0.38)',
     'rgba(94,234,212,0.38)', 'rgba(125,211,252,0.42)', 'rgba(244,114,182,0.46)'
@@ -430,37 +430,13 @@
   }
   setInterval(rkTick, 250);
 
-  // ---- 투기장 하이브리드 로더 (1순위: ./arena.html · 2순위: #arenaPack 폴백) ----
-  let arenaSrcdocCache = null, arenaFrame = null;
-  async function loadArenaPackSrcdoc() {
-    if (arenaSrcdocCache) return arenaSrcdocCache;
-    const packEl = document.getElementById('arenaPack');
-    if (!packEl || !packEl.textContent.trim()) return null;
-    const b64 = packEl.textContent.trim();
-    const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-    if (!('DecompressionStream' in window)) throw new Error('이 브라우저는 압축 해제를 지원하지 않아요');
-    const ds = new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
-    arenaSrcdocCache = await new Response(ds).text();
-    return arenaSrcdocCache;
-  }
+  // ---- 계측장 로더 (같은 폴더의 arena.html을 iframe으로 띄움) ----
+  let arenaFrame = null;
   async function mountArenaIframe() {
     const layer = $r('arenaLayer');
     const frame = document.createElement('iframe');
     frame.setAttribute('allow', 'autoplay; vibrate');
-    const hasPack = !!(document.getElementById('arenaPack') && document.getElementById('arenaPack').textContent.trim());
-    let useExternal = !hasPack;
-    if (hasPack && location.protocol.startsWith('http')) {
-      try {
-        const res = await fetch('./arena.html', { method: 'HEAD', cache: 'no-cache' });
-        if (res.ok) useExternal = true;
-      } catch (e) {}
-    }
-    if (useExternal) frame.src = './arena.html';
-    else {
-      const html = await loadArenaPackSrcdoc();
-      if (!html) frame.src = './arena.html';
-      else frame.srcdoc = html;
-    }
+    frame.src = './arena.html';
     arenaFrame = frame;
     layer.appendChild(arenaFrame);
   }
@@ -549,7 +525,7 @@
         fishSprite: (typeof REAL_ASSETS !== 'undefined' && REAL_ASSETS.fish && REAL_ASSETS.fish.src) ? REAL_ASSETS.fish.src : '',
         friendMode: isFriend,
         rkPts: (typeof rk !== 'undefined' && typeof rk.pts === 'number') ? rk.pts : 0,
-        rkTier: (typeof rkTierOf === 'function' && typeof rk !== 'undefined') ? (rkTierOf(rk.pts)?.name || '') : '',
+        rkTier: RK_TIERS[tierIdx(rk.pts)].n,
         seed: isFriend ? FR.seed : null
       }, '*');
     } else if (d.type === 'arenaResult') {

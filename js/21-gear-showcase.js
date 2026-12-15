@@ -1,7 +1,7 @@
 /* ON THE LINE · js/21-gear-showcase.js — 원본 메인 스크립트 12895~13388줄. 파일 번호 순서대로 로드됨(순서 변경 금지). */
 'use strict';
   /* ============================================================================
-     v15: 라커룸 상단 고정 「실물 장비 쇼케이스 미리보기」 캔버스 엔진
+     라커룸 상단 고정 「실물 장비 쇼케이스 미리보기」 캔버스 엔진
      ============================================================================ */
   (function initGearPreviewShowcase() {
     const cvs = document.getElementById('gearPreviewCanvas');
@@ -110,7 +110,7 @@
         ctx = targetCtx;
         seasonProfile.rodSkin = rodSkinId || 'classic';
         // 가상 넓은 무대(520x250)에 인게임 실물 낚싯대를 전체 길이로 그린 뒤 캔버스에 비율 유지 축소
-        // v32 #4: 하단 릴 전체가 잘리지 않도록 가상 프레임 높이 확장 및 낚싯대 위치·각도 상향 조정
+        // 하단 릴 전체가 잘리지 않도록 가상 프레임 높이 확장 및 낚싯대 위치·각도 상향 조정
         const vw = 540, vh = 296;
         const scale = Math.min(w / vw, h / vh);
         const ox = (w - vw * scale) * 0.5;

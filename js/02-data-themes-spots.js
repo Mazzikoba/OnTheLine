@@ -191,7 +191,7 @@
   };
   const OCEAN_THEME_ORDER = ['yeosu_dawn', 'yeosu_clear_day', 'yeosu_sunset', 'yeosu_rough_swell', 'yeosu_night_lamp'];
 
-  /* ---------------- v62: 여수 낚시터 포인트 DB (갯바위 / 해상낚시펜션) ---------------- */
+  /* ---------------- 여수 낚시터 포인트 DB (갯바위 / 해상낚시펜션) ---------------- */
   const SPOT_DB = {
     dolsan_rock: {
       id: 'dolsan_rock',

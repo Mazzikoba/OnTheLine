@@ -10,7 +10,7 @@
 
     // 캐스팅 · 예신 · 본신 · 헛챔질 상태 (12.0m ~ 30.0m)
     castDistance: 22.0,
-    castAimX: 0.06,           // v58: 자유 캐스팅 좌우 조준 좌표 (-0.78 ~ +0.78)
+    castAimX: 0.06,           // 자유 캐스팅 좌우 조준 좌표 (-0.78 ~ +0.78)
     castProg: 0,
     castCharge: 0,
     landingReady: false,
@@ -125,14 +125,14 @@
     counterHoldAccum: 0,      // 반대 버티기 누적 제압 게이지
     diveGuardAccum: 0,        // 처박기 대 세워 방어 누적 제압 게이지
     staggerNoticeTimer: 0,    // 제압 성공 알림 타이머
-    standoffLevel: 0,         // v56: 임계 대치(힘겨루기) 진행도 (0~1)
-    breakBurstPulse: 0,       // v56: Break! 성공 시 마디 발광 폭발 펄스
-    rodPullDown: 0,           // v56: 물고기 처박기/되치기에 의해 초릿대가 끌려 내려가는 양
-    rodHandleLift: 0,         // v57: 손잡이 즉각 치켜세우기 (플레이어 입력 직결)
-    rodLiftLoad: 0,           // v57: 들기 부하 차이 (손잡이 - 초릿대 -> 허리 활휨 극대화)
-    dragTickTimer: 0,         // v56: 대치 중 드랙 틱-틱 간헐 피드백 타이머
-    backlashAccum: 0,         // v56: 강공격 중 무리한 릴링/펌핑 누적
-    backlashCooldown: 0,      // v56: 되치기 연속 발동 방지 쿨다운
+    standoffLevel: 0,         // 임계 대치(힘겨루기) 진행도 (0~1)
+    breakBurstPulse: 0,       // Break! 성공 시 마디 발광 폭발 펄스
+    rodPullDown: 0,           // 물고기 처박기/되치기에 의해 초릿대가 끌려 내려가는 양
+    rodHandleLift: 0,         // 손잡이 즉각 치켜세우기 (플레이어 입력 직결)
+    rodLiftLoad: 0,           // 들기 부하 차이 (손잡이 - 초릿대 -> 허리 활휨 극대화)
+    dragTickTimer: 0,         // 대치 중 드랙 틱-틱 간헐 피드백 타이머
+    backlashAccum: 0,         // 강공격 중 무리한 릴링/펌핑 누적
+    backlashCooldown: 0,      // 되치기 연속 발동 방지 쿨다운
     divePulseCount: 0,
     divePulseTimer: 0,
 
@@ -397,7 +397,7 @@
     pointer.curX = e.clientX;
     pointer.curY = e.clientY;
 
-    // 직관 터치 드래그 (v43 감도 25% 상향):
+    // 직관 터치 드래그 ( 감도 25% 상향):
     // - 위로 드래그(dy >= 6): 릴 감기 (56px에서 최대 출력, 기존 76px 대비 25% 단축)
     // - 아래로 드래그(dy <= -6): 낚싯대 힘껏 들어 당기기 (-48px에서 최대 당김)
     // - 좌/우 드래그(dx): 반대 버티기
@@ -566,7 +566,7 @@
     const b = clamp(bendPos, -0.35, 1.48);
     const td = clamp(tipDipPos, -0.35, 1.48);
 
-    // [v57/v62] 손잡이(p0): 타이틀 진입 시 아래에서 스르륵 올라오며, 파이팅 입력에 즉각 반응
+    // 손잡이(p0): 타이틀 진입 시 아래에서 스르륵 올라오며, 파이팅 입력에 즉각 반응
     const entryEaseRod = 1 - Math.pow(1 - clamp(entryProg, 0, 1), 3);
     const entryRodOffsetY = titleDismissed ? lerp(138, 0, entryEaseRod) : 138;
     const spotBobY = getActiveSpot().bobAmp ? Math.sin(game.time * 1.45) * getActiveSpot().bobAmp * 0.55 : 0;
@@ -620,7 +620,7 @@
     const counterBowMult = 1.0 + (isFighting ? (game.counterProgress || 0) * 0.36 : 0);
     const bowArcShift = isFighting ? angleNorm * (W * (isTugOfWar ? 0.14 : 0.06)) * counterBowMult : 0;
     const tangentLen = isFighting ? lerp(88, 148, clamp(b, 0, 1.15)) : 75;
-    // [v57] 들기 부하(liftLoad = 손잡이 - 초릿대)만큼 허리(p1, p2)가 위쪽·바깥쪽으로 둥글게 솟아오르는 1호대 활휨!
+    // 들기 부하(liftLoad = 손잡이 - 초릿대)만큼 허리(p1, p2)가 위쪽·바깥쪽으로 둥글게 솟아오르는 1호대 활휨!
     const archBoostY = isFighting ? liftLoad * (H * 0.085) : 0;
     const archBoostX = isFighting ? liftLoad * (W * 0.045) : 0;
     const stiffnessLift = isFighting ? lerp(34, 6, clamp(b, 0, 1)) + handleLift * 48 + archBoostY * 0.65 : 55;
@@ -636,13 +636,13 @@
 
     let outP2 = p2, outP3 = p3;
     if (isFighting) {
-      // [v69] 초릿대가 꼭짓점에서 손잡이 쪽으로 되접히는 '∧' 꺾임 방지
+      // 초릿대가 꼭짓점에서 손잡이 쪽으로 되접히는 '∧' 꺾임 방지
       const fx = antiFoldRod(p0, p1, p2, p3);
       outP2 = fx.p2;
       outP3 = fx.p3;
     }
 
-    // [v78] 타이틀 진입 시 p0~p3 전체를 평행 이동해 릴 접선 각도 떨림 원천 차단
+    // 타이틀 진입 시 p0~p3 전체를 평행 이동해 릴 접선 각도 떨림 원천 차단
     if (entryRodOffsetY > 0.01) {
       p0.y += entryRodOffsetY;
       p1.y += entryRodOffsetY;

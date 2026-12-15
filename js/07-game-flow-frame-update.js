@@ -142,7 +142,6 @@
     game.warnDist = game.escapeDist - WARN_DIST_OFFSET;
     game.maxDistance = game.escapeDist;
 
-    const sp = getActiveSpecies();
     const isTrophyZone = game.castDistance >= 22.0;
     game.fishSize = (!instant && game.pendingFishSize) ? game.pendingFishSize : rollFishSize(game.castDistance);
     game.pendingFishSize = 0;
@@ -152,7 +151,7 @@
       : Number((4.8 + Math.random() * 1.6).toFixed(1));
 
     // 1분(60~80초) 이상 묵직한 힘싸움을 위한 체급별 체력 설계 (+ 스윗스팟 챔질 시 초반 체력 차감 보너스)
-    // v71: 체급별 체력 — 잔챙이 10~15초 · 30대 20~30초 · 40대 40~50초 · 50대 60~80초 목표
+    // 체급별 체력 — 잔챙이 10~15초 · 30대 20~30초 · 40대 40~50초 · 50대 60~80초 목표
     const FT0 = ftier(), tierLo = [20, 30, 40, 50][game.fishTier || 0];
     const baseStam = lerp(FT0.stam[0], FT0.stam[1], clamp((game.fishSize - tierLo) / 10, 0, 1));
     game.fishStamina = Math.round(hookQuality === 'deep' ? baseStam * 0.90 : baseStam);
@@ -432,14 +431,14 @@
   /* ---------------- 프레임 업데이트 ---------------- */
   let lastTime = performance.now();
   function update(now) {
-    if (window.__arenaOpen || document.hidden) { lastTime = now; requestAnimationFrame(update); return; }   // v77: 투기장 중엔 낚시 화면 정지
+    if (window.__arenaOpen || document.hidden) { lastTime = now; requestAnimationFrame(update); return; }   // 투기장 중엔 낚시 화면 정지
     perfTick(now);
     tutorialTick(now);
     const rawDt = clamp((now - lastTime) / 1000, 0.001, 0.05);
     lastTime = now;
     updateEvtGlobal(rawDt);
 
-    // [v62] 타이틀 → 인게임 부드러운 카메라·낚싯대 진입 보간
+    // 타이틀 → 인게임 부드러운 카메라·낚싯대 진입 보간
     if (entryActive && entryProg < 1) {
       entryProg = Math.min(1, entryProg + rawDt / 0.92);
     }
@@ -477,7 +476,7 @@
       slowmoVignette.style.opacity = (slowVis * 0.92).toFixed(3);
     }
 
-    // 예신·본신 집중 줌인 + [v57] 파이팅 중 대를 힘껏 치켜세울 때 미세 줌인(최대 1.038x)
+    // 예신·본신 집중 줌인 + 파이팅 중 대를 힘껏 치켜세울 때 미세 줌인(최대 1.038x)
     const fightLiftZoom = (game.state === 'FIGHTING')
       ? (1.0 + clamp(game.rodHandleLift || 0, 0, 1) * 0.024 + clamp(game.rodLiftLoad || 0, 0, 1) * 0.016)
       : 1.0;

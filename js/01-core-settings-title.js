@@ -12,13 +12,6 @@
   function lerpAngle(a, b, t) {
     return wrapAngle(a + wrapAngle(b - a) * clamp(t, 0, 1));
   }
-  function mixRgb(c1, c2, t) {
-    const k = clamp(t, 0, 1);
-    const r = Math.round(lerp(c1[0], c2[0], k));
-    const g = Math.round(lerp(c1[1], c2[1], k));
-    const b = Math.round(lerp(c1[2], c2[2], k));
-    return `rgb(${r},${g},${b})`;
-  }
   function cubicPt(p0, p1, p2, p3, t) {
     const u = 1 - t;
     const tt = t * t;
@@ -93,7 +86,7 @@
 
   let W = 390, H = 844, DPR = 1;
 
-  /* ================= v65: 설정 · 튜닝 · 품질 (resize 전에 준비) ================= */
+  /* ================= 설정 · 튜닝 · 품질 (resize 전에 준비) ================= */
   const SETTINGS_KEY = 'yeosu_settings_v65';
   const settings = { gyroSens: 1.0, haptic: 1.0, lefty: false, lowfx: false, debug: false, species: 'gamsungdom' };
   try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (e) {}
@@ -142,7 +135,7 @@
   };
   window.TUNING = TUNING;
   window.__fishDbg = () => (typeof game !== 'undefined' ? game : null);
-  // v71: 체급별 파이팅 손맛 분리 — 잔챙이는 짧고 가볍게 파닥, 대물만 길고 묵직하게
+  // 체급별 파이팅 손맛 분리 — 잔챙이는 짧고 가볍게 파닥, 대물만 길고 묵직하게
   //  stam: 체력 [최소, 최대] (체급 안에서 크기에 비례) · heavyMul: 강공격(째기·처박기) 빈도 배율
   //  runMul: 째기·처박기 지속 배율 · nearDive: 발밑 처박기 확률 · reelMul: 릴 회수 속도 배율
   //  power: 힘 배율 · thrashSec: 수면 몸부림 시간 · drag: 드랙 풀림 소리 배율 · shake: 화면 흔들림 배율
@@ -282,7 +275,7 @@
   window.addEventListener('pointerdown', onFirstUserGesture, { capture: true, passive: true });
   window.addEventListener('click', onFirstUserGesture, { capture: true, passive: true });
 
-  /* ---------------- v62: 오프닝 타이틀 → 인게임 시네마틱 전환 ---------------- */
+  /* ---------------- 오프닝 타이틀 → 인게임 시네마틱 전환 ---------------- */
   const appRoot = document.getElementById('app');
   const titleScreen = document.getElementById('titleScreen');
   let titleDismissed = false;

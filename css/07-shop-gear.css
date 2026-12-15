@@ -31,40 +31,13 @@
     color: #0b1120; font-weight: 900; box-shadow: 0 8px 22px rgba(245, 158, 11, 0.35);
   }
 
-  .hud-cr-pill {
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 5px 10px; border-radius: 999px; cursor: pointer;
-    background: rgba(8, 18, 34, 0.84); border: 1px solid rgba(251, 191, 36, 0.42);
-    color: #fde047; font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums;
-    backdrop-filter: blur(8px); pointer-events: auto;
-  }
-  .hud-cr-pill:active { transform: scale(0.95); }
-
   /* Shop & 6-Slot Gear Modal */
-  .rpg-card {
-    width: 100%; max-width: 410px; max-height: 90dvh; display: flex; flex-direction: column;
-    background: linear-gradient(180deg, #0d1d33 0%, #06101e 100%);
-    border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 22px; padding: 16px;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72); color: #f8fafc; overflow: hidden;
-  }
-  .rpg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-  .rpg-title { font-size: 17px; font-weight: 900; color: #f8fafc; }
   .rpg-wallet {
     display: inline-flex; align-items: center; gap: 5px;
     padding: 5px 11px; border-radius: 999px;
     background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.42);
     color: #fde047; font-size: 13px; font-weight: 900; font-variant-numeric: tabular-nums;
   }
-  .rpg-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
-  .rpg-tab {
-    padding: 8px 6px; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.22);
-    background: rgba(15, 23, 42, 0.65); color: #94a3b8; font-size: 12px; font-weight: 800; cursor: pointer;
-  }
-  .rpg-tab.active {
-    background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(234, 179, 8, 0.16));
-    border-color: rgba(251, 191, 36, 0.52); color: #fef08a;
-  }
-  .rpg-body { flex: 1; overflow-y: auto; padding-right: 2px; display: flex; flex-direction: column; gap: 10px; }
 
   .rpg-box-card {
     padding: 12px; border-radius: 14px;
@@ -164,10 +137,6 @@
   .t-legendary .rpg-thumb-box{ border-color: rgba(251, 191, 36, 0.85); box-shadow: 0 0 12px rgba(251,191,36,0.22); }
   .rpg-thumb-cvs { width: 100%; height: 100%; display: block; }
   .rpg-item-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-  .rpg-ach-badge {
-    display: inline-block; margin-top: 2px; padding: 2px 6px; border-radius: 5px; width: fit-content;
-    font-size: 10px; font-weight: 800; background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.38); color: #bae6fd;
-  }
 
 
   .rpg-wallet { white-space: nowrap; flex-shrink: 0; }

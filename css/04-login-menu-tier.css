@@ -1,5 +1,5 @@
 /* ON THE LINE · 04-login-menu-tier (원본 index.html 스타일 2400~2685줄, 순서 유지 필수) */
-    /* ========= v90: 타이틀 로그인 게이트 · 2단 메뉴 · SVG 티어 엠블럼 · 네임플레이트 ========= */
+    /* ========= 타이틀 로그인 게이트 · 2단 메뉴 · SVG 티어 엠블럼 · 네임플레이트 ========= */
     .title-gate {
       position: absolute;
       left: 50%;
@@ -245,43 +245,5 @@
     .sys-adv-body { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
 
     /* 장비 마감 스킨 프리뷰 스와치 (실사 질감 미니 프리뷰) */
-    .tackle-swatch {
-      height: 24px;
-      border-radius: 7px;
-      margin-bottom: 6px;
-      position: relative;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-    }
-    .tackle-swatch.rod-classic {
-      background: linear-gradient(90deg, #0f172a 0%, #263446 42%, #d4b46a 48%, #fef08a 50%, #1e293b 54%, #0f172a 100%);
-    }
-    .tackle-swatch.rod-fireblood {
-      background: linear-gradient(90deg, #0b0d12 0%, #1f2937 40%, #dc2626 47%, #fca5a5 50%, #991b1b 54%, #111827 100%);
-    }
-    .tackle-swatch.rod-tournament {
-      background: linear-gradient(90deg, #141820 0%, #2b3340 38%, #ca8a04 46%, #fef08a 50%, #eab308 55%, #1c222d 100%);
-    }
-    .tackle-swatch.rod-titanium {
-      background: linear-gradient(90deg, #1e293b 0%, #64748b 38%, #f8fafc 49%, #94a3b8 54%, #334155 100%);
-    }
-    .tackle-swatch.rod-royal {
-      background: linear-gradient(90deg, #07090f 0%, #171923 40%, #d4a373 47%, #f5d0fe 50%, #7e22ce 55%, #090b12 100%);
-    }
-    .tackle-swatch.flt-vermilion {
-      background: linear-gradient(180deg, #fef08a 0%, #ff521b 24%, #dc2626 60%, #facc15 64%, #0f172a 68%, #020617 100%);
-    }
-    .tackle-swatch.flt-lemon {
-      background: linear-gradient(180deg, #ffedd5 0%, #d9f99d 22%, #84cc16 60%, #f1f5f9 64%, #111827 68%, #030712 100%);
-    }
-    .tackle-swatch.flt-crimson {
-      background: linear-gradient(180deg, #fef9c3 0%, #fb7185 24%, #be123c 60%, #eab308 64%, #0f172a 68%, #020617 100%);
-    }
-    .tackle-swatch.flt-titanium {
-      background: linear-gradient(180deg, #fb923c 0%, #ffffff 24%, #cbd5e1 60%, #38bdf8 64%, #1e293b 68%, #0f172a 100%);
-    }
-    .tackle-swatch.flt-obsidian {
-      background: linear-gradient(180deg, #ecfccb 0%, #fde68a 24%, #d97706 60%, #e2e8f0 64%, #090d16 68%, #02040a 100%);
-    }
 
   

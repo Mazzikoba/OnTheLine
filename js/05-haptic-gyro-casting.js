@@ -1,6 +1,6 @@
 /* ON THE LINE · js/05-haptic-gyro-casting.js — 원본 메인 스크립트 1780~2221줄. 파일 번호 순서대로 로드됨(순서 변경 금지). */
 'use strict';
-  /* ---------------- 진동 햅틱 매니저 (v65: Android 진동 + iOS 탭틱 우회 + 강도 설정) ---------------- */
+  /* ---------------- 진동 햅틱 매니저 (Android 진동 + iOS 탭틱 우회 + 강도 설정) ---------------- */
   let lastVibTime = 0;
   let lastVibPrio = 0;
   const hapticEnv = {
@@ -64,7 +64,7 @@
     try {
       if (game.state === 'FIGHTING' || game.state === 'SCOOPING') {
         k *= ((TUNING.tiers[game.fishTier || 0] || {}).vibScale || 1);
-        pattern = voicePattern(pattern, ftier().voice);   // v71: 체급별 진동의 결
+        pattern = voicePattern(pattern, ftier().voice);   // 체급별 진동의 결
       }
     } catch (e) {}
     const now = performance.now();
@@ -256,7 +256,7 @@
       }
 
       const curBeta = (typeof e.beta === 'number' && Number.isFinite(e.beta)) ? e.beta : gyro.rawBeta;
-      // [v70] 좌우 = 폰을 '핸들처럼 돌린 각도' (중력 방향을 화면 평면에 투영해서 계산)
+      // 좌우 = 폰을 '핸들처럼 돌린 각도' (중력 방향을 화면 평면에 투영해서 계산)
       //  기존 감마 값은 폰을 세울수록 과하게 커지고, 90°를 넘겨 몸 쪽으로 젖히면(대 세우기) 부호가 뒤집혔음.
       //  이 각도는 폰을 세운 정도와 상관없이 실제로 돌린 각도 그대로이고, 왼쪽은 항상 음수.
       gyro.sensorGamma = e.gamma;
@@ -389,7 +389,7 @@
       return;
     }
 
-    // v65: 권한 요청은 requestSensorPermission() 한 곳에서 (타이틀 탭 등 사용자 제스처에서 먼저 시도)
+    // 권한 요청은 requestSensorPermission 한 곳에서 (타이틀 탭 등 사용자 제스처에서 먼저 시도)
     const permState = await requestSensorPermission();
     if (permState !== 'granted') {
       fallbackToTouchMode(permState === 'denied' ? '터치 모드' : '센서 권한 대기');

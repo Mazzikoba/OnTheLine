@@ -1,12 +1,8 @@
 /* ON THE LINE · 05-cafe-lobby-chat (원본 index.html 스타일 2686~3336줄, 순서 유지 필수) */
-    /* ========= v90: 오션뷰 카페 로비 · 실시간 채팅 · 휴식 시점 ========= */
+    /* ========= 오션뷰 카페 로비 · 실시간 채팅 · 휴식 시점 ========= */
     body.in-lobby .top-hud,
-    body.in-lobby .rival-bar,
     body.in-lobby .rival-target-bar,
     body.in-lobby #rivalTargetBar,
-    body.in-lobby .cast-hint,
-    body.in-lobby .bottom-guide,
-    body.in-lobby .tension-wrap,
     body.in-lobby .dist-box {
       opacity: 0 !important;
       pointer-events: none !important;
@@ -25,7 +21,7 @@
     }
     .cafe-lobby.show { display: flex; }
 
-    /* v92: 언덕 위 4층 오션뷰 카페 4K 실사 프레임 (갯바위·방파제·포구 지붕 근경 + 로비 생태 캔버스) */
+    /* 언덕 위 4층 오션뷰 카페 4K 실사 프레임 (갯바위·방파제·포구 지붕 근경 + 로비 생태 캔버스) */
     .lobby-life-canvas {
       position: absolute;
       inset: 0;
@@ -130,26 +126,10 @@
       transform: translate(-50%, -50%);
       pointer-events: none;
     }
-    .hb-beacon-red {
-      width: 5px; height: 5px;
-      background: #ff5a4e;
-      box-shadow: 0 0 8px 3px rgba(255, 82, 68, 0.85), 0 0 18px 6px rgba(255, 65, 50, 0.35);
-      animation: hbBeacon 3.2s ease-in-out infinite;
-    }
-    .hb-beacon-green {
-      width: 4px; height: 4px;
-      background: #4ade80;
-      box-shadow: 0 0 7px 2px rgba(74, 222, 128, 0.80);
-      animation: hbBeacon 3.8s ease-in-out infinite 1.4s;
-    }
     .hb-win {
       width: 3px; height: 3px;
       background: #ffd996;
       box-shadow: 0 0 6px 2px rgba(255, 200, 110, 0.72);
-    }
-    @keyframes hbBeacon {
-      0%, 100% { opacity: 0.32; transform: translate(-50%, -50%) scale(0.85); }
-      45%, 55% { opacity: 1; transform: translate(-50%, -50%) scale(1.18); }
     }
     /* 가로(16:9) vs 세로(9:16) 포구 불빛 좌표 분기 */
     .hb-port { display: none; }
@@ -219,7 +199,7 @@
         linear-gradient(180deg, rgba(8, 13, 22, 0.30) 0%, transparent 16%, transparent 74%, rgba(8, 12, 18, 0.52) 100%),
         linear-gradient(118deg, rgba(255, 255, 255, 0.05) 0%, transparent 24%, transparent 76%, rgba(255, 244, 220, 0.04) 100%);
     }
-    /* v15: 중앙 유리 이음새 세로선 제거 */
+    /* 중앙 유리 이음새 세로선 제거 */
 
     .cafe-top {
       position: relative;
@@ -408,7 +388,7 @@
       display: inline-flex;
       align-items: center;
     }
-    /* v32 #2: 세로 로비 시점 상향 조정 (천장 비중 축소, 방파제·조사꾼이 채팅창 위로 완전히 노출) */
+    /* 세로 로비 시점 상향 조정 (천장 비중 축소, 방파제·조사꾼이 채팅창 위로 완전히 노출) */
     @media (max-aspect-ratio: 1/1) {
       .lobby-life-canvas,
       .cafe-shore-layer,
@@ -419,7 +399,7 @@
         transform-origin: center top;
       }
     }
-    /* v32 #5: 채팅창 접기 상태에서도 최근 메시지 최소 1줄 노출 */
+    /* 채팅창 접기 상태에서도 최근 메시지 최소 1줄 노출 */
     .cafe-chat.collapsed .cafe-chat-form { display: none; }
     .cafe-chat.collapsed .cafe-chat-head { border-bottom: none; }
     .cafe-chat.collapsed .cafe-chat-body {
@@ -614,23 +594,8 @@
     .cfg-tier-btn:active { transform: scale(0.96); }
 
   
-    /* v90: 릴 스킨 실사 프리뷰 스와치 & 원탭 로비 복귀 버튼 */
-    .tackle-swatch.reel-gunmetal {
-      background: linear-gradient(115deg, #1e293b 0%, #64748b 34%, #e2e8f0 50%, #334155 68%, #0f172a 100%);
-    }
-    .tackle-swatch.reel-fireblood {
-      background: linear-gradient(115deg, #18181b 0%, #7f1d1d 32%, #ef4444 48%, #fca5a5 53%, #27272a 70%, #09090b 100%);
-    }
-    .tackle-swatch.reel-tournament {
-      background: linear-gradient(115deg, #1c1917 0%, #a16207 32%, #facc15 48%, #fef9c3 54%, #78350f 70%, #0c0a09 100%);
-    }
-    .tackle-swatch.reel-titanium {
-      background: linear-gradient(115deg, #334155 0%, #94a3b8 32%, #ffffff 50%, #7dd3fc 56%, #475569 74%, #1e293b 100%);
-    }
-    .tackle-swatch.reel-obsidian {
-      background: linear-gradient(115deg, #09090b 0%, #27272a 34%, #d4a373 48%, #fde68a 53%, #581c87 70%, #09090b 100%);
-    }
-    /* v32 #6: 전체화면 해제 시에만 깔끔하게 노출되는 초미니멀 원탭 복구 버튼 */
+    /* 릴 스킨 실사 프리뷰 스와치 & 원탭 로비 복귀 버튼 */
+    /* 전체화면 해제 시에만 깔끔하게 노출되는 초미니멀 원탭 복구 버튼 */
     .fs-toggle-btn {
       display: inline-flex;
       align-items: center;

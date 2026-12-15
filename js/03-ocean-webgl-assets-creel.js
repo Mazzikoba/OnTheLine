@@ -407,7 +407,7 @@
   REAL_ASSETS.fish.onload = () => { REAL_ASSETS.fishReady = true; };
   REAL_ASSETS.reel.onload = () => { REAL_ASSETS.reelReady = true; };
   REAL_ASSETS.oceanBg.onload = () => { REAL_ASSETS.bgReady = true; };
-  // [v62] 실사 21:9 와이드 파노라마 에셋 (돌산 갯바위 & 돌산대교 해상낚시펜션)
+  // 실사 21:9 와이드 파노라마 에셋 (돌산 갯바위 & 돌산대교 해상낚시펜션)
   REAL_ASSETS.bgPanos = {};
   REAL_ASSETS.bgPanoReady = {};
   const PANO_DATA_URLS = {

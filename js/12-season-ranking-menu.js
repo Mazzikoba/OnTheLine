@@ -1,6 +1,6 @@
 /* ON THE LINE · js/12-season-ranking-menu.js — 원본 메인 스크립트 8577~9528줄. 파일 번호 순서대로 로드됨(순서 변경 금지). */
 'use strict';
-  /* ---------------- v51: 주간 시즌 비동기 기록 경쟁 & 명예 보상 엔진 ---------------- */
+  /* ---------------- 주간 시즌 비동기 기록 경쟁 & 명예 보상 엔진 ---------------- */
   const SEASON_PROFILE_KEY = 'yeosu_season_profile_v51';
   const SEASON_RECORDS_KEY = 'yeosu_season_records_v51';
 
@@ -315,8 +315,6 @@
   const seasonTideBadge = document.getElementById('seasonTideBadge');
   const tabBtnRank = document.getElementById('tabBtnRank');
   const tabBtnHonor = document.getElementById('tabBtnHonor');
-  const seasonPaneRank = document.getElementById('seasonPaneRank');
-  const seasonPaneHonor = document.getElementById('seasonPaneHonor');
   const throneCard = document.getElementById('throneCard');
   const seasonRankList = document.getElementById('seasonRankList');
   const seasonNickInput = document.getElementById('seasonNickInput');
@@ -523,7 +521,7 @@
   });
 
 
-  // v35 #1: 로비 하단 3버튼 미니멀 상태 배지 동기화
+  // 로비 하단 3버튼 미니멀 상태 배지 동기화
   function syncLobbySubBadges() {
     if (!window.__seasonInitDone) return;
     try {
@@ -563,14 +561,14 @@
     });
   }
 
-  // v35 #4: 전 UI 모달·탭·버튼 절제된 단일 클릭음 + 8ms 미세 진동 피드백 통일
+  // 전 UI 모달·탭·버튼 절제된 단일 클릭음 + 8ms 미세 진동 피드백 통일
   let _uiTapLast = 0;
   function playUiTap() {
     const nowMs = performance.now();
     if (nowMs - _uiTapLast < 55) return;
     _uiTapLast = nowMs;
     try {
-      if (typeof vibeEnabled === 'undefined' || vibeEnabled) {
+      if (settings.haptic > 0) {
         if (navigator.vibrate) navigator.vibrate(8);
       }
     } catch (_) {}
@@ -865,7 +863,7 @@
   }
 
 
-  /* ---------------- v52: 통합 메뉴 모달 컨트롤러 ---------------- */
+  /* ---------------- 통합 메뉴 모달 컨트롤러 ---------------- */
   const btnMenu = document.getElementById('btnMenu');
   const menuModal = document.getElementById('menuModal');
   const btnCloseMenu = document.getElementById('btnCloseMenu');

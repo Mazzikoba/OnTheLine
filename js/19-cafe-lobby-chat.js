@@ -1,6 +1,6 @@
 /* ON THE LINE · js/19-cafe-lobby-chat.js — 원본 메인 스크립트 11854~12364줄. 파일 번호 순서대로 로드됨(순서 변경 금지). */
 'use strict';
-  // ========= v90: 오션뷰 카페 로비 · 실시간 채팅 · 비밀 프리뷰 =========
+  // ========= 오션뷰 카페 로비 · 실시간 채팅 · 비밀 프리뷰 =========
   window.__inLobby = false;
   window.__castGuardUntil = 0;
   window.__devPreviewMode = false;

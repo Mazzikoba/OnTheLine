@@ -3,7 +3,7 @@
 
 
 
-  /* ===== v35 UI/UX 1~4: 로비 마이크로 배지 · DRAG 위험 맥동 · 조과 어망 등급 바 ===== */
+  /* ===== 로비 마이크로 배지 · DRAG 위험 맥동 · 조과 어망 등급 바 ===== */
   .cafe-sub-btn {
     position: relative;
     display: inline-flex;
@@ -38,7 +38,7 @@
   }
   .cafe-sub-dot.show { display: inline-block; }
 
-  /* #2: DRAG 85%+ 위험 구간 미세 크림슨 맥동 */
+  /* DRAG 85%+ 위험 구간 미세 크림슨 맥동 */
   @keyframes dragDangerPulse {
     0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.0), inset 0 0 6px rgba(239, 68, 68, 0.25); border-color: rgba(248, 113, 113, 0.55); }
     50% { box-shadow: 0 0 12px 1px rgba(239, 68, 68, 0.45), inset 0 0 10px rgba(239, 68, 68, 0.45); border-color: rgba(248, 113, 113, 0.95); }
@@ -50,7 +50,7 @@
     color: #fca5a5 !important;
   }
 
-  /* #3: 조과 어망 등급 배지 + 크기 비율 바 */
+  /* 조과 어망 등급 배지 + 크기 비율 바 */
   .creel-grade-pill {
     display: inline-flex;
     align-items: center;
@@ -98,13 +98,10 @@
   .creel-bar-fill.g4 { background: linear-gradient(90deg, #b47b38, #e5c17d); }
   .creel-bar-fill.g5 { background: linear-gradient(90deg, #d4a14a, #fef3c7); }
 
-  /* ===== v34: 전체 모달 ON THE LINE 옵시디언·샴페인골드 디자인 시스템 통일 ===== */
+  /* ===== 전체 모달 ON THE LINE 옵시디언·샴페인골드 디자인 시스템 통일 ===== */
   .creel-card,
   .rk-card,
-  .result-card,
-  #sysSettingsModal .menu-card,
-  #tutAskModal .creel-card,
-  #tutDoneModal .creel-card {
+  #sysSettingsModal .menu-card {
     background: linear-gradient(180deg, rgba(12, 17, 27, 0.96) 0%, rgba(7, 10, 17, 0.98) 100%) !important;
     border: 1px solid rgba(229, 193, 125, 0.22) !important;
     box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
@@ -159,9 +156,7 @@
     border-color: rgba(229, 193, 125, 0.42) !important;
     color: #f6e3ba !important;
   }
-  .creel-item,
-  .rk-rule-box,
-  .auth-card-box {
+  .creel-item {
     background: rgba(17, 23, 35, 0.72) !important;
     border-color: rgba(148, 163, 184, 0.14) !important;
   }
@@ -170,7 +165,7 @@
     letter-spacing: 0.02em;
   }
 
-  /* ===== v33: 주간 시즌 랭킹 ON THE LINE 옵시디언·샴페인골드 리디자인 ===== */
+  /* ===== 주간 시즌 랭킹 ON THE LINE 옵시디언·샴페인골드 리디자인 ===== */
   .otl-rank-modal {
     background: linear-gradient(180deg, rgba(12, 17, 27, 0.96) 0%, rgba(7, 10, 17, 0.98) 100%) !important;
     border: 1px solid rgba(229, 193, 125, 0.22) !important;
@@ -447,32 +442,6 @@
     padding: 2px 9px;
     border-radius: 999px;
   }
-  .season-tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-    background: rgba(5, 14, 24, 0.65);
-    padding: 4px;
-    border-radius: 12px;
-    margin-bottom: 12px;
-    border: 1px solid rgba(255,255,255,0.08);
-  }
-  .season-tab-btn {
-    height: 34px;
-    border: none;
-    border-radius: 9px;
-    background: transparent;
-    color: #94a3b8;
-    font-size: 12.5px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
-  }
-  .season-tab-btn.active {
-    background: linear-gradient(135deg, rgba(14, 165, 233, 0.35), rgba(2, 132, 199, 0.45));
-    color: #ffffff;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-  }
   .throne-card {
     background: linear-gradient(135deg, rgba(120, 82, 12, 0.32), rgba(15, 36, 56, 0.72));
     border: 1px solid rgba(250, 204, 21, 0.48);
@@ -535,14 +504,6 @@
   .rank-item.rival {
     border-color: rgba(251, 191, 36, 0.45);
   }
-  .rank-num {
-    width: 24px;
-    font-weight: 900;
-    color: #94a3b8;
-    font-variant-numeric: tabular-nums;
-    text-align: center;
-  }
-  .rank-item.me .rank-num { color: #38bdf8; }
   .rank-info {
     flex: 1;
     min-width: 0;
@@ -652,17 +613,6 @@
     opacity: 0.64;
     cursor: pointer;
   }
-  .skin-swatch {
-    height: 24px;
-    border-radius: 6px;
-    margin-bottom: 5px;
-    border: 1px solid rgba(255,255,255,0.22);
-  }
-  .skin-swatch.classic { background: linear-gradient(135deg, #ecece6 0%, #dcdcd2 58%, #c9c8bc 100%); }
-  .skin-swatch.carbon  { background: repeating-linear-gradient(45deg, #18181b 0px, #18181b 4px, #27272a 4px, #27272a 8px); }
-  .skin-swatch.gold    { background: linear-gradient(135deg, #fef08a 0%, #d4af37 45%, #8a6d1c 100%); }
-  .skin-swatch.arena-neon { background: linear-gradient(135deg, #0f172a 0%, #1e293b 48%, #06b6d4 100%); box-shadow: inset 0 0 8px rgba(56,189,248,0.45); }
-  .skin-swatch.challenger-crown { background: linear-gradient(135deg, #4c1d95 0%, #9333ea 48%, #facc15 100%); box-shadow: inset 0 0 8px rgba(250,204,21,0.5); }
   .skin-name { font-size: 11px; font-weight: 800; color: #f8fafc; }
   .skin-cond { font-size: 9.5px; color: #94a3b8; margin-top: 2px; }
   .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -696,7 +646,7 @@
   }
 
 
-  /* ---------------- v52: 통합 메뉴 모달 (미니멀 다크 글래스) ---------------- */
+  /* ---------------- 통합 메뉴 모달 (미니멀 다크 글래스) ---------------- */
   .menu-card {
     width: 100%;
     max-width: 356px;
@@ -707,12 +657,6 @@
     padding: 16px;
     border: 1px solid rgba(186, 230, 253, 0.26);
     box-shadow: 0 28px 70px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  }
-  .menu-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 12px;
   }
   .menu-tile {
     display: flex;
@@ -799,7 +743,7 @@
   .menu-theme-btn.active span { color: #ffffff; }
 
 
-  /* ---------------- v62: 낚시터 2단 선택 버튼 CSS ---------------- */
+  /* ---------------- 낚시터 2단 선택 버튼 CSS ---------------- */
   .menu-spot-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -830,7 +774,7 @@
     box-shadow: 0 2px 12px rgba(14, 165, 233, 0.25);
   }
 
-  /* ---------------- v62: 타이틀 → 인게임 자연스러운 진입 연출 ---------------- */
+  /* ---------------- 타이틀 → 인게임 자연스러운 진입 연출 ---------------- */
   #app.pre-entry .top-hud {
     opacity: 0;
     transform: translateY(-10px);

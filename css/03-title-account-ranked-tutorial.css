@@ -1,5 +1,5 @@
 /* ON THE LINE · 03-title-account-ranked-tutorial (원본 index.html 스타일 1960~2399줄, 순서 유지 필수) */
-  /* ---------------- v93: ON THE LINE 시네마틱 4K 오프닝 타이틀 화면 (모바일 세로/PC 가로 듀얼 풀블리드) ---------------- */
+  /* ---------------- ON THE LINE 시네마틱 4K 오프닝 타이틀 화면 (모바일 세로/PC 가로 듀얼 풀블리드) ---------------- */
   .title-screen {
     position: fixed;
     inset: 0;
@@ -102,45 +102,6 @@
     text-shadow: 0 2px 14px rgba(5, 14, 26, 0.72);
   }
   /* 타이틀 하단 절제된 글래스 바 */
-  .title-auth-bar {
-    position: relative;
-    z-index: 3;
-    margin-bottom: max(22px, env(safe-area-inset-bottom));
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    pointer-events: auto;
-  }
-  .title-tap-hint {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: rgba(241, 245, 249, 0.84);
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-    pointer-events: none;
-  }
-  .title-auth-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 14px;
-    border-radius: 999px;
-    background: rgba(6, 17, 30, 0.66);
-    border: 1px solid rgba(148, 163, 184, 0.30);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    color: #e2e8f0;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
-    transition: background 0.18s ease, border-color 0.18s ease;
-  }
-  .title-auth-pill:hover { background: rgba(12, 28, 48, 0.82); border-color: rgba(56, 189, 248, 0.55); }
-  .title-auth-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; }
-  .title-auth-pill.logged .dot { background: #4ade80; box-shadow: 0 0 8px rgba(74, 222, 128, 0.7); }
-  .title-auth-pill .act { color: #7dd3fc; font-weight: 800; }
 
   /* 메뉴 최상단 미니멀 프로필 스트립 */
   .menu-profile-strip {
@@ -208,7 +169,7 @@
   .auth-msg { font-size: 12px; min-height: 16px; margin-bottom: 8px; text-align: center; color: #f87171; font-weight: 700; }
   .auth-msg.ok { color: #4ade80; }
 
-  /* ---------------- v65: 설정 · 보정 · 토스트 · 디버그 · 저사양 ---------------- */
+  /* ---------------- 설정 · 보정 · 토스트 · 디버그 · 저사양 ---------------- */
   #menuModal .menu-card {
     max-height: calc(100dvh - 28px);
     overflow-y: auto;
@@ -248,7 +209,7 @@
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-  /* ===== v77 랭킹전 ===== */
+  /* ===== 랭킹전 ===== */
   .ranked-btn { width: auto; padding: 0 12px 0 10px; border-radius: 21px; font-size: 12.5px; font-weight: 900; gap: 5px; color: #fde68a; border-color: rgba(253, 224, 71, 0.45); pointer-events: auto; letter-spacing: -0.2px; white-space: nowrap; }
   .ranked-btn .rk-ic { font-size: 15px; }
   .ranked-btn.live { color: #fff; background: rgba(190, 18, 60, 0.62); border-color: rgba(253, 164, 175, 0.7); animation: rkPulse 1.6s ease-in-out infinite; }
@@ -337,7 +298,7 @@
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
-  /* ---------------- v66: 튜토리얼 ---------------- */
+  /* ---------------- 튜토리얼 ---------------- */
   .tut-coach {
     position: fixed; left: 50%; z-index: 62; width: min(90vw, 360px);
     bottom: max(168px, calc(env(safe-area-inset-bottom) + 150px));

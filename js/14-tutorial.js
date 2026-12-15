@@ -1,6 +1,6 @@
 /* ON THE LINE · js/14-tutorial.js — 원본 메인 스크립트 9818~10040줄. 파일 번호 순서대로 로드됨(순서 변경 금지). */
 'use strict';
-  /* ================= v66: 첫 플레이 튜토리얼 ================= */
+  /* ================= 첫 플레이 튜토리얼 ================= */
   const TUT_KEY = 'yeosu_tutorial_v66';
   const tut = {
     active: false, introShown: false, prev: 'IDLE', note: '', noteUntil: 0,

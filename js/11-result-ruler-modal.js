@@ -774,7 +774,7 @@
       isCard: false
     });
 
-    // [v51] 고스트 기록선 (라이벌/1위 친구 기록 깃발 마커)
+    // 고스트 기록선 (라이벌/1위 친구 기록 깃발 마커)
     if (typeof getRulerGhostTarget === 'function') {
       const ghost = getRulerGhostTarget();
       if (ghost && ghost.cm > 0 && ghost.cm <= maxCm) {
@@ -814,7 +814,7 @@
   function drawSplashes() {
     const slowBoost = clamp((1.0 - game.slowMo.currentScale) / 0.75, 0, 1);
     if (slowBoost > 0.15) {
-      ctx.save(); // v31 opt: 파티클 shadowBlur 제거
+      ctx.save(); // opt: 파티클 shadowBlur 제거
     }
     for (let i = 0; i < game.splashParticles.length; i++) {
       const p = game.splashParticles[i];

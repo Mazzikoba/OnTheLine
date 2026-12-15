@@ -4,7 +4,7 @@
   function draw() {
     let sx = 0, sy = 0;
     if (game.shake > 0.1) {
-      const shk = game.shake * ((game.state === 'FIGHTING' || game.state === 'SCOOPING') ? ftier().shake : 1);   // v71: 체급별 흔들림
+      const shk = game.shake * ((game.state === 'FIGHTING' || game.state === 'SCOOPING') ? ftier().shake : 1);   // 체급별 흔들림
       sx = (Math.random() - 0.5) * shk;
       sy = (Math.random() - 0.5) * shk;
     }
@@ -70,7 +70,7 @@
       const sp = getActiveSpecies();
       const p = game.scoopProg;
 
-      // [v80] 3단계 물리 연동 리얼 뜰채 뜨기:
+      // 3단계 물리 연동 리얼 뜰채 뜨기:
       // [0.00 ~ 0.40] 뜰채가 수중으로 잠입해 물고기 아래로 접근 (물고기는 아직 수면에서 자체 유영, 미리 뜨지 않음)
       // [0.40 ~ 0.68] 링이 물고기를 감싸며 그물 바닥에 실제로 닿는 순간부터 무게로 처지며 안착
       // [0.68 ~ 1.00] 수면을 돌파해 물줄기를 흘리며 묵직하게 들어 올림
@@ -199,7 +199,7 @@
     ctx.restore();
   }
 
-  /* ---------------- [v81] 실사 스테인레스 링 · 일직선 Y-조인트 체결 · 고급 카본 뜰채 대 · 물리 그물망 ---------------- */
+  /* ---------------- 실사 스테인레스 링 · 일직선 Y-조인트 체결 · 고급 카본 뜰채 대 · 물리 그물망 ---------------- */
   function drawScoopingSequence(netX, netY, tilt, fishPt, prog, fromLeft = true, catchFactor = 0, netVelX = 0, netVelY = 0) {
     const rx = 64;
     const ry = lerp(21, 30, clamp((prog - 0.40) / 0.60, 0, 1));
@@ -212,7 +212,7 @@
 
     ctx.save();
 
-    // [v81] 뜰채 대-조인트-링 중심 100% 일직선 정렬 좌표 계산
+    // 뜰채 대-조인트-링 중심 100% 일직선 정렬 좌표 계산
     const handleStartX = fromLeft ? -22 : W + 22;
     const handleStartY = H + 30;
     const toHandleX = handleStartX - netX;
@@ -557,7 +557,7 @@
     ctx.restore();
   }
 
-  /* ---------------- v62: 실사 21:9 파노라마 배경 + 돌산대교 야경 수면 반사 + 우측 끝 해상펜션 난간 ---------------- */
+  /* ---------------- 실사 21:9 파노라마 배경 + 돌산대교 야경 수면 반사 + 우측 끝 해상펜션 난간 ---------------- */
   function getActivePanoConfig(spotId, themeId) {
     if (spotId === 'dolsan_pension') {
       if (themeId === 'yeosu_night_lamp') {
@@ -725,7 +725,7 @@
     }
   }
 
-  /* ---------------- v63: 돌산 해상낚시펜션 우측 하단 자연스러운 전경 난간 (원근·부잔교 접지·미세 DOF 블러) ---------------- */
+  /* ---------------- 돌산 해상낚시펜션 우측 하단 자연스러운 전경 난간 (원근·부잔교 접지·미세 DOF 블러) ---------------- */
   let _railingCache = { key: '', canvas: null };
 
   function buildPensionRailingSprite(w, h, themeId) {
@@ -1106,7 +1106,7 @@
   function drawHyperRealisticBobber(curX, curY, waterY, bobScale, isCasting) {
     const th = getActiveTheme();
     const isNightOrDawn = (th.id === 'yeosu_dawn' || th.id === 'yeosu_night_lamp');
-    // [v58] 원거리에서도 또렷하게 보이는 리얼 구멍찌 스케일 (기존 대비 약 18% 확대)
+    // 원거리에서도 또렷하게 보이는 리얼 구멍찌 스케일 (기존 대비 약 18% 확대)
     const sc = bobScale * 1.38;
     const rx = 8.2 * sc;
     const ry = 11.0 * sc;
@@ -1212,7 +1212,7 @@
 
       ctx.clip();
 
-      // v90: 실사 우레탄 도장 구멍찌 팔레트 (어떤 파도·시간대에서도 최우선 시인성 유지)
+      // 실사 우레탄 도장 구멍찌 팔레트 (어떤 파도·시간대에서도 최우선 시인성 유지)
       const fPal = (window.__getFloatPalette ? window.__getFloatPalette() : null) || {
         top: ['#ff9f43', '#ff521b', '#ef2315', '#881313'],
         crown: ['#fef08a', '#fb923c', 'rgba(255, 82, 27, 0)'],
@@ -1280,7 +1280,7 @@
       ctx.ellipse(-rx * 0.36, -ry * 0.26, safeR(rx * 0.24), safeR(ry * 0.48), -0.22, 0, Math.PI * 2);
       ctx.fill();
 
-      // v90 4K 실사 구멍찌 디테일: 상단 세라믹 SiC 구멍링 + 하단 황동 무게추 링 + 프레넬 수면 반사광
+      // 4K 실사 구멍찌 디테일: 상단 세라믹 SiC 구멍링 + 하단 황동 무게추 링 + 프레넬 수면 반사광
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
       ctx.ellipse(0, -ry * 0.90, safeR(rx * 0.24), safeR(ry * 0.085), 0, 0, Math.PI * 2);
@@ -1318,7 +1318,7 @@
     if (isCasting) {
       renderFloatBody(false);
     } else if (isFullyUnder) {
-      // [v58] 완전히 잠긴 초입부: 바닷속에 들어간 구멍찌 본체를 투명·청록 굴절 상태로 선명하게 표현!
+      // 완전히 잠긴 초입부: 바닷속에 들어간 구멍찌 본체를 투명·청록 굴절 상태로 선명하게 표현!
       renderFloatBody(true);
     } else {
       // 수면(waterY) 기준으로 수면 아래(수중) / 수면 위(공기중) 분리 클리핑 렌더링
@@ -1443,7 +1443,7 @@
     const aimAngleHint = clamp((game.castAimX || 0) * 0.45, -0.42, 0.42);
     const rodGeo = computeRodGeometry(aimAngleHint, game.bendPos, game.tipDipPos, 0, { x: curX, y: curY }, false);
 
-    // [v78] 원줄을 낚싯대 본체보다 먼저 그려 대와 겹치는 구간이 자연스럽게 가려지도록 처리
+    // 원줄을 낚싯대 본체보다 먼저 그려 대와 겹치는 구간이 자연스럽게 가려지도록 처리
     const isBiteNow = (game.state === 'BITE_READY');
     const isPreBite = (game.state === 'WAITING' && game.preBiteTension > 0.15);
     ctx.strokeStyle = isBiteNow ? 'rgba(240, 249, 255, 0.94)' : (isPreBite ? 'rgba(226, 232, 240, 0.85)' : 'rgba(226, 232, 240, 0.68)');
@@ -1607,7 +1607,7 @@
     // 원거리일수록 원줄이 가늘어지고 끝단이 수평선 안개에 자연스럽게 스며듦
     const perspLineWidth = lineWidth * lerp(0.54, 1.04, clamp(surf.persp * 1.45, 0, 1));
     ctx.save();
-    // v31 opt: shadowBlur 제거 (GPU 블러 병목 방지)
+    // opt: shadowBlur 제거 (GPU 블러 병목 방지)
     if (glowColor) { /* crisp line without shadowBlur */ }
     if (game.distance > 22.0 && !isDangerPulse) {
       const lineGrad = ctx.createLinearGradient(rod.tipX, rod.tipY, waterEntryX, waterEntryY);
@@ -1657,7 +1657,7 @@
     }
     ctx.restore();
 
-    // [v78] 메인 원줄을 먼저 그린 뒤 낚싯대 본체를 올려 겹치는 줄을 블랭크 뒤로 완벽히 가림
+    // 메인 원줄을 먼저 그린 뒤 낚싯대 본체를 올려 겹치는 줄을 블랭크 뒤로 완벽히 가림
     drawDiagonalIsoRod(rodGeo, true);
 
     // 처박기(DIVE_3) 시 입수점 주위에 수직 기포 동심원 연출 (원근 축소 반영)
@@ -1744,7 +1744,7 @@
       // 화면 좌상단(새벽 광원 방향) 법선 벡터
       pts[i].nx = -pts[i].ty;
       pts[i].ny = pts[i].tx;
-      // [v78] 실제 1호대(5.3m) 2단 테이퍼: 손잡이~허리는 탄탄하고, 초릿대(t>0.65)는 날렵하게 가늘어짐
+      // 실제 1호대(5.3m) 2단 테이퍼: 손잡이~허리는 탄탄하고, 초릿대(t>0.65)는 날렵하게 가늘어짐
       const t = pts[i].t;
       let w = lerp(10.6, 0.68, Math.pow(t, 0.78));
       if (t > 0.65) {
@@ -1786,7 +1786,7 @@
       glowIntensity = 0.72 + 0.28 * Math.sin(game.time * 18.0);
       waveSpeed = 9.0;
     } else if (isGuardActive && standoff > 0.12) {
-      // [v56] 임계 대치 중: 하단->초릿대로 힘겹게 밀어 올리는 시안->화이트 맥동
+      // 임계 대치 중: 하단->초릿대로 힘겹게 밀어 올리는 시안->화이트 맥동
       glowRgb = [
         Math.round(lerp(56, 195, standoff)),
         Math.round(lerp(189, 242, standoff)),
@@ -1819,7 +1819,7 @@
 
     const rgbaStr = (rgb, a) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${clamp(a, 0, 1).toFixed(3)})`;
 
-    // [v69] 사전 단계: 가이드는 대 아랫면에서 아래쪽으로 매달림 (다리와 원줄은 블랭크 뒤에 먼저 그림)
+    // 사전 단계: 가이드는 대 아랫면에서 아래쪽으로 매달림 (다리와 원줄은 블랭크 뒤에 먼저 그림)
     // 6) 실사 플래그십 갯바위 LB 릴: 하단 손잡이 릴시트(t=0.095)에 밀착 장착
     const rodSpec = getActiveRod();
     const reelSpec = getActiveReel();
@@ -1827,7 +1827,7 @@
     const reelPt = cubicPt(p0, p1, p2, p3, seatT);
     const reelPtAhead = cubicPt(p0, p1, p2, p3, seatT + 0.03);
     const rodTanAng = Math.atan2(reelPtAhead.y - reelPt.y, reelPtAhead.x - reelPt.x);
-    // [v80] 릴풋은 릴시트에 직결 고정: 스풀 축이 정확히 낚싯대(1번 가이드) 방향을 향하도록 seatRot에 일치
+    // 릴풋은 릴시트에 직결 고정: 스풀 축이 정확히 낚싯대(1번 가이드) 방향을 향하도록 seatRot에 일치
     const rawSeatRot = rodTanAng + Math.PI / 2;
     const RT = TUNING.rod;
     if (game._smoothReelRot == null || !Number.isFinite(game._smoothReelRot)) {
@@ -1914,7 +1914,7 @@
       ctx.stroke();
     }
 
-    // v90: 실사 플래그십 1호대 마감 팔레트
+    // 실사 플래그십 1호대 마감 팔레트
     const rPal = (window.__getRodPalette ? window.__getRodPalette() : null) || {
       base: '#131c28', tipBase: '#0b121e', mid: '#263446', tipMid: '#1b2738',
       specRgb: '226, 238, 250', rim: 'rgba(125, 175, 215, 0.18)', xwrap: 'rgba(203, 213, 225, 0.14)',
@@ -2095,7 +2095,7 @@
       ctx.restore();
     }
 
-    // 5) 실사 티타늄 경사 SiC 가이드 링 — [v69] 래핑은 블랭크 위, 링은 대 아랫면에 매달린 위치
+    // 5) 실사 티타늄 경사 SiC 가이드 링 — 래핑은 블랭크 위, 링은 대 아랫면에 매달린 위치
     for (let g = 0; g < guideTs.length; g++) {
       const gt = guideTs[g];
       const gp = guideBase[g];
@@ -2158,7 +2158,7 @@
       ctx.restore();
     }
 
-    // [v80] 프리미엄 아노다이징 릴시트 + 실사 LB 릴 정방향 체결 (베이스 -> 릴풋 안착 -> 상하단 고정 후드 덮음)
+    // 프리미엄 아노다이징 릴시트 + 실사 LB 릴 정방향 체결 (베이스 -> 릴풋 안착 -> 상하단 고정 후드 덮음)
     ctx.save();
     ctx.translate(reelX, reelY);
     ctx.rotate(seatRot);
@@ -2182,7 +2182,7 @@
         filter: 'contrast(1.06)', spoolLip: '#e2e8f0', accent: 'rgba(203,213,225,0.45)', hood: ['#475569', '#94a3b8', '#1e293b']
       };
       ctx.save();
-      // v31 opt: 릴 이미지 shadowBlur 제거
+      // opt: 릴 이미지 shadowBlur 제거
       ctx.shadowBlur = 0;
       if (rlPal.filter) ctx.filter = rlPal.filter;
       ctx.drawImage(rImg, drawX, drawY, rDrawW, rDrawH);
