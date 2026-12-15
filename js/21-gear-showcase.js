@@ -23,79 +23,58 @@
       legendary: { spot: '251, 191, 36',  line: ['#d97706', '#fef08a', '#78350f'], metal: ['#f59e0b', '#fef9c3', '#78350f'], rod: 'gold',    reel: 'champ_gold', float: 'pearl_gold', ruler: 'gold' }
     };
 
+    // 실사 원줄 스풀 사진 (등급별 가상 브랜드: NEXFISH · SEAWORKS · TIDELINE · AQUARISE · DEEPSTRIKE)
+    const LINE_IMGS = {};
+    ['common', 'uncommon', 'rare', 'epic', 'legendary'].forEach(k => {
+      LINE_IMGS[k] = Object.assign(new Image(), { decoding: 'async', src: './assets/img/line_' + k + '.webp' });
+    });
     function renderRealLineToCtx(targetCtx, w, h, tierKey, t) {
-      const pal = TIER_PALETTES[tierKey] || TIER_PALETTES.common;
-      const cx = w * 0.50, cy = h * 0.52;
-      const r = Math.min(w, h) * 0.36;
+      const img = LINE_IMGS[tierKey] || LINE_IMGS.common;
+      if (!tackleReady(img)) return;
       const bob = Math.sin(t * 1.6) * 1.6;
+      const asp = img.naturalWidth / img.naturalHeight;
+      let dh = h * 0.84, dw = dh * asp;
+      if (dw > w * 0.84) { dw = w * 0.84; dh = dw / asp; }
       targetCtx.save();
-      targetCtx.translate(cx, cy + bob);
-      targetCtx.rotate(-0.14 + Math.sin(t * 1.1) * 0.03);
-      // Outer brushed aluminum spool flange
-      targetCtx.shadowColor = 'rgba(0,0,0,0.62)'; targetCtx.shadowBlur = 14; targetCtx.shadowOffsetY = 6;
-      const flG = targetCtx.createLinearGradient(-r, -r, r, r);
-      flG.addColorStop(0, '#475569'); flG.addColorStop(0.35, '#f1f5f9'); flG.addColorStop(0.7, '#64748b'); flG.addColorStop(1, '#0f172a');
-      targetCtx.beginPath(); targetCtx.arc(0, 0, r, 0, Math.PI * 2);
-      targetCtx.fillStyle = flG; targetCtx.fill();
-      targetCtx.shadowColor = 'transparent';
-      // Wound fishing line core (metallic sheen by tier)
-      const lnG = targetCtx.createRadialGradient(-r * 0.2, -r * 0.2, r * 0.15, 0, 0, r * 0.84);
-      lnG.addColorStop(0, pal.line[1]); lnG.addColorStop(0.55, pal.line[0]); lnG.addColorStop(1, pal.line[2]);
-      targetCtx.beginPath(); targetCtx.arc(0, 0, r * 0.82, 0, Math.PI * 2);
-      targetCtx.fillStyle = lnG; targetCtx.fill();
-      // Fine concentric wound line grooves
-      targetCtx.strokeStyle = 'rgba(255,255,255,0.22)'; targetCtx.lineWidth = 0.8;
-      for (let rr = r * 0.42; rr < r * 0.80; rr += Math.max(2.2, r * 0.07)) {
-        targetCtx.beginPath(); targetCtx.arc(0, 0, rr, 0, Math.PI * 2); targetCtx.stroke();
-      }
-      // Inner dark hub
-      targetCtx.beginPath(); targetCtx.arc(0, 0, r * 0.34, 0, Math.PI * 2);
-      targetCtx.fillStyle = '#090f1a'; targetCtx.fill();
-      targetCtx.strokeStyle = pal.line[1]; targetCtx.lineWidth = 1.6; targetCtx.stroke();
-      // Trailing line strand
-      targetCtx.strokeStyle = pal.line[1]; targetCtx.lineWidth = 1.8; targetCtx.globalAlpha = 0.85;
-      targetCtx.beginPath(); targetCtx.moveTo(r * 0.72, -r * 0.32);
-      targetCtx.quadraticCurveTo(r * 1.15, -r * 0.65, r * 1.48, -r * 0.25); targetCtx.stroke();
+      targetCtx.translate(w * 0.5, h * 0.52 + bob);
+      targetCtx.rotate(Math.sin(t * 1.1) * 0.03);
+      targetCtx.shadowColor = 'rgba(0,0,0,0.6)'; targetCtx.shadowBlur = 14; targetCtx.shadowOffsetY = 6;
+      targetCtx.drawImage(img, -dw * 0.5, -dh * 0.5, dw, dh);
       targetCtx.restore();
     }
 
-    function renderRealHookToCtx(targetCtx, w, h, tierKey, t) {
+    // 실사 감성돔 바늘 사진 (등급이 오를수록 금속 도금 색이 들어감, 기본은 블랙 니켈 그대로)
+    const _hookTintCache = new Map();
+    function getTintedHook(tierKey) {
+      const img = TACKLE_IMG.hook;
       const pal = TIER_PALETTES[tierKey] || TIER_PALETTES.common;
-      const cx = w * 0.50, cy = h * 0.52;
-      const sc = Math.min(w, h) / 115;
+      if (tierKey === 'common' || !tierKey) return img;
+      let cv = _hookTintCache.get(tierKey);
+      if (cv) return cv;
+      cv = document.createElement('canvas');
+      cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+      const c = cv.getContext('2d');
+      c.drawImage(img, 0, 0);
+      c.globalCompositeOperation = 'color';
+      c.globalAlpha = 0.8;
+      c.fillStyle = pal.metal[0];
+      c.fillRect(0, cv.height * 0.30, cv.width, cv.height); // 목줄(위쪽)은 투명한 그대로, 바늘 몸통만
+      c.globalAlpha = 1;
+      c.globalCompositeOperation = 'destination-in';
+      c.drawImage(img, 0, 0);
+      _hookTintCache.set(tierKey, cv);
+      return cv;
+    }
+    function renderRealHookToCtx(targetCtx, w, h, tierKey, t) {
+      const img = TACKLE_IMG.hook;
+      if (!tackleReady(img)) return;
       const bob = Math.sin(t * 1.7) * 1.5;
+      const dh = h * 0.86, dw = dh * img.naturalWidth / img.naturalHeight;
       targetCtx.save();
-      targetCtx.translate(cx, cy + bob);
-      targetCtx.scale(sc, sc);
-      targetCtx.rotate(0.18 + Math.sin(t * 1.2) * 0.03);
-      targetCtx.shadowColor = 'rgba(0,0,0,0.68)'; targetCtx.shadowBlur = 12; targetCtx.shadowOffsetY = 5;
-      // Forged Chinu Black Sea Bream hook curve
-      const hkG = targetCtx.createLinearGradient(-22, -36, 26, 36);
-      hkG.addColorStop(0, pal.metal[1]); hkG.addColorStop(0.45, pal.metal[0]); hkG.addColorStop(1, pal.metal[2]);
-      targetCtx.strokeStyle = hkG;
-      targetCtx.lineWidth = 6.2;
-      targetCtx.lineCap = 'round';
-      targetCtx.lineJoin = 'round';
-      targetCtx.beginPath();
-      targetCtx.moveTo(-12, -34);
-      targetCtx.lineTo(-12, 12);
-      targetCtx.bezierCurveTo(-12, 36, 22, 36, 22, 8);
-      targetCtx.lineTo(17, -6);
-      targetCtx.stroke();
-      // Sharp needle point + micro barb
-      targetCtx.shadowColor = 'transparent';
-      targetCtx.fillStyle = pal.metal[1];
-      targetCtx.beginPath();
-      targetCtx.moveTo(15.5, -14); targetCtx.lineTo(22.5, -3); targetCtx.lineTo(14.5, -2); targetCtx.closePath();
-      targetCtx.fill();
-      targetCtx.strokeStyle = pal.metal[1]; targetCtx.lineWidth = 2.0;
-      targetCtx.beginPath(); targetCtx.moveTo(17, -4); targetCtx.lineTo(11.5, 2.5); targetCtx.stroke();
-      // Top spade/eye
-      targetCtx.beginPath(); targetCtx.arc(-12, -36, 5.2, 0, Math.PI * 2);
-      targetCtx.strokeStyle = pal.metal[1]; targetCtx.lineWidth = 2.6; targetCtx.stroke();
-      // Specular metallic highlight along shank
-      targetCtx.strokeStyle = 'rgba(255,255,255,0.65)'; targetCtx.lineWidth = 1.4;
-      targetCtx.beginPath(); targetCtx.moveTo(-13.5, -28); targetCtx.lineTo(-13.5, 10); targetCtx.stroke();
+      targetCtx.translate(w * 0.5, h * 0.5 + bob);
+      targetCtx.rotate(0.10 + Math.sin(t * 1.2) * 0.03);
+      targetCtx.shadowColor = 'rgba(0,0,0,0.6)'; targetCtx.shadowBlur = 12; targetCtx.shadowOffsetY = 5;
+      targetCtx.drawImage(getTintedHook(tierKey), -dw * 0.5, -dh * 0.5, dw, dh);
       targetCtx.restore();
     }
     const thumbCache = new Map();
@@ -167,38 +146,25 @@
         targetCtx.shadowColor = 'rgba(0, 0, 0, 0.58)';
         targetCtx.shadowBlur = 16;
         targetCtx.shadowOffsetY = 8;
-        if (pal.filter) targetCtx.filter = pal.filter;
-        targetCtx.drawImage(rImg, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
-        targetCtx.filter = 'none';
+        // 인게임과 같은 포인트 아노다이징 릴 (몸통은 은색 그대로, 등급별 포인트 부위만 색)
+        targetCtx.drawImage(getBakedReelSprite(rImg, pal.texTint, pal.tier), -drawW * 0.5, -drawH * 0.5, drawW, drawH);
         targetCtx.shadowColor = 'transparent';
-
         const rTier = pal.tier || 0;
-        // 스풀 립 & 로터 베일 메탈릭 스페큘러 하이라이트
-        targetCtx.strokeStyle = pal.spoolLip || '#ffffff';
-        targetCtx.globalAlpha = rTier >= 2 ? 0.85 : 0.62;
-        targetCtx.lineWidth = rTier >= 2 ? 2.2 : 1.5;
-        targetCtx.beginPath();
-        targetCtx.ellipse(-drawW * 0.13, -drawH * 0.25, drawW * 0.18, drawH * 0.052, -0.08, Math.PI * 0.08, Math.PI * 0.92);
-        targetCtx.stroke();
-        if (rTier >= 1 && pal.bailRim) {
-          targetCtx.strokeStyle = pal.bailRim;
-          targetCtx.globalAlpha = rTier >= 3 ? 0.82 : 0.62;
-          targetCtx.lineWidth = rTier >= 3 ? 1.9 : 1.4;
-          targetCtx.beginPath();
-          targetCtx.arc(-drawW * 0.11, -drawH * 0.12, drawW * 0.24, -Math.PI * 0.78, -Math.PI * 0.15);
-          targetCtx.stroke();
-        }
-        const gx = -drawW * 0.14;
-        const gy = -drawH * 0.24 + Math.sin(t * 2.4) * 3.0;
-        const g = targetCtx.createRadialGradient(gx, gy, 1, gx, gy, drawW * (rTier >= 2 ? 0.24 : 0.18));
-        g.addColorStop(0, pal.spoolLip || '#ffffff');
-        g.addColorStop(0.5, pal.accent || 'rgba(255,255,255,0.22)');
+        // 스풀 위 은은한 반짝임 (등급이 높을수록 크고 밝게)
+        const gx = drawW * ((reelSpec.spoolCenterXRatio ?? 0.5) - 0.5);
+        const gy = drawH * ((reelSpec.spoolCenterYRatio ?? 0.2) - 0.5) + Math.sin(t * 2.4) * 2.0;
+        const gr = drawW * (rTier >= 2 ? 0.16 : 0.11);
+        const g = targetCtx.createRadialGradient(gx, gy, 1, gx, gy, gr);
+        g.addColorStop(0, 'rgba(255,255,255,0.55)');
+        g.addColorStop(0.5, pal.accent || 'rgba(255,255,255,0.18)');
         g.addColorStop(1, 'rgba(255,255,255,0)');
-        targetCtx.globalAlpha = rTier >= 2 ? 0.62 : 0.42;
+        targetCtx.globalAlpha = rTier >= 2 ? 0.55 : 0.35;
+        targetCtx.globalCompositeOperation = 'lighter';
         targetCtx.fillStyle = g;
         targetCtx.beginPath();
-        targetCtx.arc(gx, gy, drawW * (rTier >= 2 ? 0.24 : 0.18), 0, Math.PI * 2);
+        targetCtx.arc(gx, gy, gr, 0, Math.PI * 2);
         targetCtx.fill();
+        targetCtx.globalCompositeOperation = 'source-over';
       }
       targetCtx.restore();
     }

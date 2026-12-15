@@ -58,7 +58,8 @@
 
   const ITEM_NAMES = {
     rod:   ['입문 카본대', '솔리드 1호대', '블랙 토너먼트대', '하이퍼 3K 이소대', '크라운 마스터 1.25호'],
-    line:  ['나일론 2호줄', '플로로 카본 1.75호', '세미플로팅 프로라인', '제로스트레치 하이브리드', '에이펙스 티탄코팅 원줄'],
+    // 원줄: 등급별 가상 브랜드 (스풀 라벨 이미지와 같은 이름)
+    line:  ['NEXFISH BASIC ISO', 'SEAWORKS FLOAT MASTER', 'TIDELINE NEO FRICTION', 'AQUARISE ISO SPECIAL', 'DEEPSTRIKE OCEAN SHINE'],
     hook:  ['기본 감성돔 2호', '불소코팅 3호 바늘', '마이크로 바브 3호', '나노 관통 4호 바늘', '골드 락 마스터 바늘'],
     reel:  ['스탠다드 2500번', '마그실드 LBD 2500', '카본로터 LBD 3000', '토너먼트 에디션 LBD', '임페리얼 크라운 LBD'],
     float: ['기본 0.5호 구멍찌', '고감도 오동나무 찌', '저중심 토너먼트 찌', '카본 링 자립 찌', '시그니처 올웨더 마스터 찌'],
@@ -165,6 +166,19 @@
       SLOTS.forEach((s) => { if (!state.equipped[s.id]) state.equipped[s.id] = rollItem(s.id, 'common'); });
     }
   } catch (_) {}
+  // 예전 원줄 이름으로 저장된 장비(장착·보관함)를 새 브랜드 이름으로 변환 — 능력치는 그대로
+  (function migrateLineNames() {
+    const OLD = ['나일론 2호줄', '플로로 카본 1.75호', '세미플로팅 프로라인', '제로스트레치 하이브리드', '에이펙스 티탄코팅 원줄'];
+    const fix = (it) => {
+      if (!it || it.slot !== 'line') return;
+      const i = OLD.indexOf(it.name);
+      if (i >= 0) it.name = ITEM_NAMES.line[i];
+    };
+    try {
+      Object.values(state.equipped || {}).forEach(fix);
+      (state.inventory || []).forEach(fix);
+    } catch (_) {}
+  })();
 
   function save() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
