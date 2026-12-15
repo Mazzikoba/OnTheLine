@@ -64,12 +64,14 @@
       bestCm: Math.max(Number(sp.maxSize || 0), creel.reduce((m, c) => Math.max(m, Number(c && c.size || 0)), 0)),
       creel: creel.length,
       gear,
+      vis: snapVis,   // visible / hidden(앱 내림) / closed(창 닫음)
       sess: { free: sess.free, caught: sess.caught, lost: sess.lost, playSec: Math.round(sess.playSec) }
     };
   }
   const myNick = () => ((typeof seasonProfile !== 'undefined' && seasonProfile.nick) || '').slice(0, 32);
   const myAccount = () => ((typeof authState !== 'undefined' && authState && authState.username) || '');
 
+  let snapVis = 'visible';
   /* ---------- 접속 기록 전송 ---------- */
   let sid = null, stoken = null, starting = false;
   async function startSession() {
@@ -92,9 +94,12 @@
   }
   setTimeout(startSession, 4000);
   setInterval(() => { if (document.visibilityState === 'visible') beat(); }, BEAT_MS);
-  // 앱을 내리거나 탭을 닫을 때 마지막 상태를 한 번 더 기록 (나간 시각 정확도 향상)
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') beat(); });
-  window.addEventListener('pagehide', () => beat());
+  // 앱을 내리면 '자리 비움', 창을 닫으면 '나감'으로 바로 기록, 다시 열면 즉시 '접속 중'
+  document.addEventListener('visibilitychange', () => {
+    snapVis = document.visibilityState === 'hidden' ? 'hidden' : 'visible';
+    beat();
+  });
+  window.addEventListener('pagehide', () => { snapVis = 'closed'; beat(); });
 
   /* ---------- 숨은 진입: 시스템 설정 '제목' 글자 7번 탭 (제목과 ✕ 사이 빈 곳 7번은 프리뷰 컨트롤) ---------- */
   // 탭 사이 간격이 2.5초를 넘지 않으면 연속으로 셈
@@ -206,7 +211,8 @@
         raw: r, st, ls,
         key: r.account ? 'a:' + r.account : 'd:' + r.device_id,
         nick: r.nick || '(이름 없음)',
-        online: (now - ls.getTime()) / 1000 < ONLINE_SEC,
+        // 접속 중 = 마지막 신호가 2.5분 안 + 앱을 내리거나 닫지 않은 상태
+        online: (now - ls.getTime()) / 1000 < ONLINE_SEC && !(b.vis === 'hidden' || b.vis === 'closed'),
         dur: Math.max(num(s.playSec), (ls - st) / 1000),
         free: num(s.free), ranked: num(b.rk && b.rk.games) - num(a.rk && a.rk.games),
         caught: num(s.caught), lost: num(s.lost),
@@ -224,7 +230,9 @@
     lastRes = res;
     const list = enrich(res.rows || [], res.now);
     const dayAgo = Date.now() - 86400000;
-    const online = list.filter(x => x.online).length;
+    // 같은 사람이 새로고침해서 기록이 2개여도 1명으로 셈
+    const online = new Set(list.filter(x => x.online).map(x => x.key)).size;
+    const lobby = Array.isArray(window.__lobbyPresence) ? window.__lobbyPresence.length : null;
     const today = new Set(list.filter(x => x.ls.getTime() > dayAgo).map(x => x.key)).size;
     const players = new Set(list.map(x => x.key)).size;
     const totalSec = list.reduce((s, x) => s + x.dur, 0);
@@ -232,7 +240,7 @@
       <div class="otl-dev-head"><b>개발자 모드 · 최근 30일</b>
         <button class="otl-dev-btn" data-r>새로고침</button><button class="otl-dev-btn" data-x>닫기</button></div>
       <div class="otl-dev-sum">
-        <div class="otl-dev-chip"><i>지금 접속</i><span style="color:#4ade80">${online}</span></div>
+        <div class="otl-dev-chip"><i>지금 접속</i><span style="color:#4ade80">${online}</span>${lobby != null ? `<i style="margin-top:2px">라운지 실시간 ${lobby}</i>` : ''}</div>
         <div class="otl-dev-chip"><i>24시간 접속자</i><span>${today}</span></div>
         <div class="otl-dev-chip"><i>전체 플레이어</i><span>${players}</span></div>
         <div class="otl-dev-chip"><i>총 플레이</i><span style="font-size:13px">${fmtDur(totalSec)}</span></div>

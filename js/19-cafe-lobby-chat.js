@@ -199,6 +199,7 @@
         }
         const members = Array.from(byUid.values()).sort((a, b) => (b.tier_idx - a.tier_idx));
         const cnt = Math.max(1, members.length);
+        window.__lobbyPresence = members;   // 개발자 모드에서 실시간 접속자와 비교용
         const pill = $r('btnCafePresence');
         const cntEl = $r('cafePresenceCount');
         const popNum = $r('cpPopNum');
