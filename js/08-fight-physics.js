@@ -1157,6 +1157,7 @@
     tensionFill.style.height = `${tPct}%`;
     tensionFill.style.background = tPct >= 92 ? '#ef4444' : (tPct >= 80 ? '#f59e0b' : '#22c55e');
     if (tensionGaugeBox) tensionGaugeBox.classList.toggle('drag-danger', game.state === 'FIGHTING' && tPct >= 85);
+    if (tensionGaugeBox) tensionGaugeBox.classList.toggle('hud-warn', game.state === 'FIGHTING' && tPct >= 70);
 
     const rPct = clamp(game.reelPower * 100, 0, 100);
     reelFill.style.height = `${rPct}%`;

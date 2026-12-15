@@ -216,7 +216,6 @@
   @keyframes rkPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(244,63,94,0.0); } 50% { box-shadow: 0 0 0 6px rgba(244,63,94,0.18); } }
   .ranked-bar { position: absolute; left: 50%; top: max(60px, calc(env(safe-area-inset-top) + 48px)); transform: translateX(-50%); z-index: 11; display: none; gap: 8px; align-items: center; padding: 6px 12px; border-radius: 999px; background: rgba(7, 22, 36, 0.78); border: 1px solid rgba(253, 224, 71, 0.35); color: #f8fafc; font-size: 12.5px; font-weight: 800; pointer-events: none; white-space: nowrap; }
   .ranked-bar.show { display: flex; }
-  body.rk-live .rival-target-bar { display: none !important; }
   body.rk-live .pan-compass { top: max(98px, calc(env(safe-area-inset-top) + 86px)); }
   body.rk-live .toast { top: max(134px, calc(env(safe-area-inset-top) + 122px)); }
   .ranked-bar .rk-time { color: #fde68a; font-variant-numeric: tabular-nums; font-size: 14px; }

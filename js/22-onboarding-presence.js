@@ -33,7 +33,6 @@
         }
         if (typeof seasonProfile !== 'undefined') { seasonProfile.nick = val; saveSeasonData(); }
         try { localStorage.setItem('yeosu_nick_set_v1', '1'); } catch (e) {}
-        try { updateRivalTargetBar(); } catch (e) {}
         if (typeof syncProfileUI === 'function') syncProfileUI();
         if (typeof syncCafeLobbyUI === 'function') syncCafeLobbyUI();
         if (typeof window.__syncLobbyPresence === 'function') window.__syncLobbyPresence();

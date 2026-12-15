@@ -89,7 +89,10 @@
   /* ================= 설정 · 튜닝 · 품질 (resize 전에 준비) ================= */
   const SETTINGS_KEY = 'yeosu_settings_v65';
   const settings = { gyroSens: 1.0, haptic: 1.0, lefty: false, lowfx: false, debug: false, species: 'gamsungdom' };
-  try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (e) {}
+  let hasSavedSettings = false;
+  try { const raw = localStorage.getItem(SETTINGS_KEY); hasSavedSettings = !!raw; Object.assign(settings, JSON.parse(raw || '{}')); } catch (e) {}
+  // HUD 표시 단계: guide(가이드) / std(기본) / min(최소) — 처음 온 유저는 가이드로 시작
+  if (!['guide', 'std', 'min'].includes(settings.hudMode)) settings.hudMode = hasSavedSettings ? 'std' : 'guide';
   if (/[?&]debug=1/.test(location.search)) settings.debug = true;
   settings.gyroSens = Math.min(1.6, Math.max(0.6, Number(settings.gyroSens) || 1));
   settings.haptic = Math.min(1.5, Math.max(0, Number.isFinite(Number(settings.haptic)) ? Number(settings.haptic) : 1));

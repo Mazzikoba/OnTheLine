@@ -249,7 +249,7 @@
     const live = R.phase === 'fishing' || R.phase === 'overtime';
     $r('rkTierBox').innerHTML = tierHtml(rk.pts);
     $r('rkRules').innerHTML = live
-      ? `진행 중 (${R.mode === 'friend' ? '친구 대전' : (R.ai && R.ai.isGhost ? '유저 고스트' : 'AI')}) · 남은 시간 <b>${fmtT(Math.max(0, RK_FISH_SEC - R.t))}</b><br>내 조과 <b>${R.catches.length}마리</b> · ${R.ai.name} <b>${R.ai.got.length}마리</b>`
+      ? `진행 중 (${R.mode === 'friend' ? '친구 대전' : (R.ai && R.ai.isGhost ? '유저 고스트' : 'AI')}) · 남은 시간 <b>${fmtT(Math.max(0, RK_FISH_SEC - R.t))}</b><br>내 조과 <b>${R.catches.length}마리</b> · 상대 조과는 계측전에서 공개`
       : `<b>① 4분 15초 타임어택</b> — 마릿수 제한 없는 실력전 (종료 시 파이팅 중 <b>마무리 +15초</b>)<br><b>② 1·2부문 실력 계측</b> — 대물 경쟁(100점) + 마릿수 경쟁(100점)<br><b>③ 3부문 합산 계측 드럼 (80점)</b> — 어창 조합을 감으로 제출 후, <b>내 2자리 드럼 + 상대 2자리 드럼(최대 198cm)</b>에 위아래 무관 가장 근접한 쪽 승리<br><b>④ 티어 보상</b> — 골드·플래티넘·다이아·챌린저 칭호 &amp; 하이테크 계측자 스킨`;
     $r('btnRkEnter').style.display = live ? 'none' : '';
     if ($r('rkDurRow')) $r('rkDurRow').style.display = live ? 'none' : '';
@@ -275,7 +275,7 @@
       R.ai.plan.forEach((p) => { p.t = Math.max(3, Number((p.t * ratio).toFixed(1))); });
     }
     R.last = performance.now();
-    $r('rkAiName').textContent = R.ai.name; $r('rkMe').textContent = '0'; $r('rkAi').textContent = '0';
+    $r('rkAiName').textContent = R.ai.name; $r('rkMe').textContent = '0';
     rkBar.classList.add('show'); rkBar.classList.remove('ot'); document.body.classList.add('rk-live');
     rkBanner(R.ai.isGhost ? '👻 유저 고스트 매칭' : '⚔ 랭킹전 시작', `${R.ai.name} (${R.ai.styleLabel})와 ${fmtT(RK_FISH_SEC)} 실력 대결`, 2600);
     rkSaveActive();
@@ -333,10 +333,6 @@
       if (!payload || payload.uid === myUid || R.mode !== 'friend') return;
       if (R.phase !== 'fishing' && R.phase !== 'overtime') return;
       R.ai.got.push(payload.item);
-      $r('rkAi').textContent = String(R.ai.got.length);
-      if (game.state !== 'FIGHTING' && game.state !== 'SCOOPING') {
-        showToast(`🎣 ${R.ai.name} ${catchCm(payload.item).toFixed(1)}cm 낚음!`, 1800);
-      }
     });
     ch.subscribe((status) => {
       if (status === 'SUBSCRIBED') {
@@ -357,7 +353,7 @@
     R.mode = 'friend'; R.phase = 'fishing'; R.t = 0; R.ot = 0; R.catches = [];
     R.ai = { name: peerNick || FR.peerNick || '친구', styleLabel: '실시간 친구 대전', isGhost: false, plan: [], got: [] };
     R.last = performance.now();
-    $r('rkAiName').textContent = R.ai.name; $r('rkMe').textContent = '0'; $r('rkAi').textContent = '0';
+    $r('rkAiName').textContent = R.ai.name; $r('rkMe').textContent = '0';
     rkBar.classList.add('show'); rkBar.classList.remove('ot'); document.body.classList.add('rk-live');
     rkBanner('친구 대전 시작!', `${R.ai.name}와 ${fmtT(RK_FISH_SEC)} 실시간 낚시 대결`, 2500);
     rkUpdateBtn();
@@ -385,15 +381,8 @@
     R.t += dt;
     if (R.mode === 'ranked' && R.ai && Array.isArray(R.ai.plan)) {
       for (const p of R.ai.plan) {
-        if (!p.done && !p.warned && (p.cm >= 40 || p.bigAlert) && R.t >= p.t - 10 && R.t < p.t) {
-          p.warned = true;
-          if (game.state !== 'FIGHTING' && game.state !== 'SCOOPING') {
-            showToast(`⚡ ${R.ai.name} ${p.cm >= 40 ? '대물' : '막판'} 입질 포착!`, 2000);
-          }
-        }
         if (!p.done && R.t >= p.t) {
-          p.done = true; R.ai.got.push(p); $r('rkAi').textContent = String(R.ai.got.length);
-          if (game.state !== 'FIGHTING' && game.state !== 'SCOOPING') showToast(`🎣 ${R.ai.name} ${p.cm.toFixed(1)}cm 낚음`, 1800);
+          p.done = true; R.ai.got.push(p);
         }
       }
       if (now - R.lastSaveAt > 5000) rkSaveActive();
@@ -620,7 +609,7 @@
         R.ai = saved.ai || rkMakeAI();
         R.last = performance.now();
         for (const p of R.ai.plan) { if (!p.done && R.t >= p.t) { p.done = true; R.ai.got.push(p); } }
-        $r('rkAiName').textContent = R.ai.name; $r('rkMe').textContent = String(R.catches.length); $r('rkAi').textContent = String(R.ai.got.length);
+        $r('rkAiName').textContent = R.ai.name; $r('rkMe').textContent = String(R.catches.length);
         rkBar.classList.add('show'); document.body.classList.add('rk-live');
         rkUpdateBtn();
         setTimeout(() => rkBanner('⚔ 랭킹전 이어하기', `남은 시간 ${fmtT(Math.max(0, RK_FISH_SEC - R.t))} · 내 조과 ${R.catches.length}마리`, 2600), 600);

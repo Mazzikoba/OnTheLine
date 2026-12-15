@@ -1,8 +1,6 @@
 /* ON THE LINE · 05-cafe-lobby-chat (원본 index.html 스타일 2686~3336줄, 순서 유지 필수) */
     /* ========= 오션뷰 카페 로비 · 실시간 채팅 · 휴식 시점 ========= */
     body.in-lobby .top-hud,
-    body.in-lobby .rival-target-bar,
-    body.in-lobby #rivalTargetBar,
     body.in-lobby .dist-box {
       opacity: 0 !important;
       pointer-events: none !important;

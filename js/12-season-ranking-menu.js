@@ -300,9 +300,6 @@
   }
 
   const btnSeason = document.getElementById('btnSeason');
-  const rivalTargetBar = document.getElementById('rivalTargetBar');
-  const rivalBarText = document.getElementById('rivalBarText');
-  const rivalBarGap = document.getElementById('rivalBarGap');
   const overdriveBanner = document.getElementById('overdriveBanner');
   const tauntBox = document.getElementById('tauntBox');
   const tauntInput = document.getElementById('tauntInput');
@@ -322,26 +319,6 @@
   const honorTitleWrap = document.getElementById('honorTitleWrap');
     if (window.RPG_GEAR && window.RPG_GEAR.decorateLockerSkinCards) window.RPG_GEAR.decorateLockerSkinCards();
   const honorTitleCount = document.getElementById('honorTitleCount');
-
-  function setRivalBarFightMode(inFight) {
-    rivalTargetBar.classList.toggle('hidden-in-fight', !!inFight);
-  }
-
-  function updateRivalTargetBar() {
-    const ranking = getSeasonRanking();
-    const myIdx = ranking.findIndex((x) => x.isMe);
-    if (myIdx === 0) {
-      rivalTargetBar.classList.add('king');
-      rivalBarText.innerHTML = `👑 <b>1위 왕좌 방어중</b> · "${seasonProfile.taunt}"`;
-      rivalBarGap.textContent = `${seasonProfile.maxSize.toFixed(1)}cm`;
-    } else {
-      const rival = ranking[myIdx - 1];
-      const gap = Math.max(0.1, rival.maxSize - seasonProfile.maxSize);
-      rivalTargetBar.classList.remove('king');
-      rivalBarText.innerHTML = `다음 목표 · <b>${myIdx}위 ${rival.nick}</b> ${rival.maxSize.toFixed(1)}cm`;
-      rivalBarGap.textContent = `+${gap.toFixed(1)}cm`;
-    }
-  }
 
   function getWeeklyResetCountdown() {
     const now = new Date();
@@ -749,7 +726,6 @@
   window.__openGearModal = openGearModal;
 
   btnSeason.addEventListener('click', openSeasonModal);
-  rivalTargetBar.addEventListener('click', openSeasonModal);
   btnCloseSeason.addEventListener('click', () => seasonModal.classList.remove('show'));
   btnCloseSeasonBottom.addEventListener('click', () => seasonModal.classList.remove('show'));
   if (btnCloseGear) btnCloseGear.addEventListener('click', () => gearModal.classList.remove('show'));
@@ -768,7 +744,6 @@
     if (v) {
       seasonProfile.nick = v;
       saveSeasonData();
-      updateRivalTargetBar();
     }
   });
 
@@ -777,7 +752,6 @@
     if (msg) {
       seasonProfile.taunt = msg;
       saveSeasonData();
-      updateRivalTargetBar();
       btnSaveTaunt.textContent = '완료!';
       setTimeout(() => { btnSaveTaunt.textContent = '박제'; }, 1200);
     }
@@ -828,7 +802,6 @@
       if (!seasonProfile.unlockedReelSkins.includes('tournament')) seasonProfile.unlockedReelSkins.push('tournament');
     }
     saveSeasonData();
-    updateRivalTargetBar();
 
     // 결과 모달 추월/근접 연출 및 1위 도발 입력창 제어
     overdriveBanner.className = 'overdrive-banner';
@@ -852,7 +825,6 @@
   }
 
   function onSeasonFail(failState) {
-    setRivalBarFightMode(false);
     if (failState === 'SNAPPED') {
       seasonProfile.snapCount++;
       if (seasonProfile.snapCount >= 3 && !seasonProfile.unlockedTitles.includes('snapper')) {

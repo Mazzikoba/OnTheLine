@@ -36,7 +36,6 @@
 
     syncCastModeUI();
     centerHud.style.opacity = '1';
-    if (typeof setRivalBarFightMode === 'function') setRivalBarFightMode(true);
     tensionGaugeBox.style.opacity = '0';
     reelGaugeBox.style.opacity = '0';
 
@@ -269,7 +268,6 @@
 
     syncCastModeUI();
     centerHud.style.opacity = '1';
-    if (typeof setRivalBarFightMode === 'function') setRivalBarFightMode(true);
     tensionGaugeBox.style.opacity = '1';
     reelGaugeBox.style.opacity = '1';
     panCompass.style.opacity = '1';
@@ -330,7 +328,6 @@
     resultModal.classList.remove('show');
     game.state = 'IDLE';
     centerHud.style.opacity = '0';
-    if (typeof setRivalBarFightMode === 'function') setRivalBarFightMode(false);
     syncCastModeUI();
   });
 
@@ -370,7 +367,6 @@
         if (game.state === 'LANDED') {
           game.state = 'IDLE';
           centerHud.style.opacity = '0';
-          if (typeof setRivalBarFightMode === 'function') setRivalBarFightMode(false);
           syncCastModeUI();
         }
       }, 360);

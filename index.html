@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="css/05-cafe-lobby-chat.css">
 <link rel="stylesheet" href="css/06-ui-patches-locker-chat.css">
 <link rel="stylesheet" href="css/07-shop-gear.css">
+<link rel="stylesheet" href="css/08-hud-mode.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -185,15 +186,6 @@
   </div>
 
 
-  <!-- 상단 라이벌 타겟 바 (내 바로 앞 순위 추격) -->
-  <div class="rival-target-bar" id="rivalTargetBar" role="button" aria-label="주간 랭킹 열기">
-    <div class="rival-left">
-      <span class="rival-dot"></span>
-      <span class="rival-text" id="rivalBarText">다음 목표 · 4위 웅천조사 43.4cm</span>
-    </div>
-    <span class="rival-gap" id="rivalBarGap">+1.3cm</span>
-  </div>
-
   <!-- 좌측: 드랙 게이지 -->
   <div class="side-gauge left" id="tensionGaugeBox" style="opacity:0;">
     <div class="gauge-fill" id="tensionFill" style="background:#22c55e;"></div>
@@ -215,6 +207,9 @@
 
     <div class="cast-minimal-caption" id="castCaption">↑ 위로 스와이프 · 캐스팅 (12~30m)</div>
   </div>
+
+  <!-- 가이드 HUD 전용 한 줄 조작 힌트 -->
+  <div class="hud-guide-hint" id="hudGuideHint" aria-live="polite"></div>
 
   <!-- 미니멀 타이포그래피 'Hit' 입질 오버레이 -->
   <div class="hit-overlay" id="hitOverlay">
@@ -406,7 +401,7 @@
   </div>
 
   <!-- 랭킹전 -->
-  <div class="ranked-bar" id="rankedBar"><span style="color:#e5c17d;font-size:10px;letter-spacing:0.06em;">MATCH</span><span class="rk-time" id="rkTime">4:15</span><span class="rk-me">나 <b id="rkMe">0</b></span><span class="rk-ai"><span id="rkAiName">AI</span> <b id="rkAi">0</b></span><span class="rk-ot-bar" id="rkOtBar"></span></div>
+  <div class="ranked-bar" id="rankedBar"><span style="color:#e5c17d;font-size:10px;letter-spacing:0.06em;">MATCH</span><span class="rk-time" id="rkTime">4:15</span><span class="rk-me">나 <b id="rkMe">0</b></span><span class="rk-ai">vs <span id="rkAiName">AI</span></span><span class="rk-ot-bar" id="rkOtBar"></span></div>
   <div class="rk-banner" id="rkBanner"></div>
   <div class="modal-backdrop" id="rankedLobby">
     <div class="rk-card">
@@ -793,6 +788,13 @@
         <div class="honor-label" style="margin:14px 0 6px;">
           <span>화면 · 안내</span><span></span>
         </div>
+        <div class="set-name" style="margin:2px 0 6px;">HUD 표시</div>
+        <div class="set-btn-row hud-mode-row">
+          <button class="set-btn" id="setHudGuide" type="button">가이드</button>
+          <button class="set-btn" id="setHudStd" type="button">기본</button>
+          <button class="set-btn" id="setHudMin" type="button">최소</button>
+        </div>
+        <div class="set-note hud-mode-note">가이드: 조작 힌트 · 기본: 지금 화면 · 최소: 위험할 때만 게이지</div>
         <div class="set-btn-row">
           <button class="set-btn" id="setLowfx" type="button">저사양 모드</button>
           <button class="set-btn" id="btnTutorial" type="button">튜토리얼 다시보기</button>
@@ -840,6 +842,7 @@
 
 
 <script src="js/23-gear-shop.js"></script>
+<script src="js/24-hud-guide.js"></script>
 
 </body>
 </html>

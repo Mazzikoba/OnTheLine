@@ -462,8 +462,6 @@
     return lerp(gammaDeg, roll, w);
   }
 
-  updateRivalTargetBar();
-
   syncCastModeUI();
   requestAnimationFrame(update);
 

@@ -44,7 +44,6 @@
     if (data.seasonProfile && typeof seasonProfile !== 'undefined') {
       Object.assign(seasonProfile, data.seasonProfile);
       try { localStorage.setItem(SEASON_PROFILE_KEY, JSON.stringify(seasonProfile)); } catch (e) {}
-      try { updateRivalTargetBar(); } catch (e) {}
     }
     if (Array.isArray(data.creelRecords)) {
       creelRecords = data.creelRecords.slice(0, 50);
@@ -244,7 +243,6 @@
     const clean = next.trim().slice(0, 8); if (clean.length < 2) { showToast('닉네임은 2~8자로 입력해 주세요', 1500); return; }
     if (!clean) return;
     if (typeof seasonProfile !== 'undefined') { seasonProfile.nick = clean; saveSeasonData(); }
-    try { updateRivalTargetBar(); } catch (e) {}
     syncProfileUI();
     showToast(`닉네임이 '${clean}'(으)로 변경되었어요`, 1800);
   });

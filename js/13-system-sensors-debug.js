@@ -235,6 +235,8 @@
   function applySettings() {
     document.body.classList.toggle('lefty', !!settings.lefty);
     document.body.classList.toggle('lowfx', !!settings.lowfx);
+    document.body.classList.toggle('hud-guide', settings.hudMode === 'guide');
+    document.body.classList.toggle('hud-min', settings.hudMode === 'min');
     if (dbgEl) dbgEl.style.display = settings.debug ? 'block' : 'none';
   }
   function syncSettingsMenuUI() {
@@ -247,6 +249,9 @@
     $id('setHapticVal').textContent = settings.haptic <= 0 ? 'OFF' : Math.round(settings.haptic * 100) + '%';
     $id('setLefty').classList.toggle('active', !!settings.lefty);
     $id('setLowfx').classList.toggle('active', !!settings.lowfx);
+    [['setHudGuide', 'guide'], ['setHudStd', 'std'], ['setHudMin', 'min']].forEach(([id, mode]) => {
+      if ($id(id)) $id(id).classList.toggle('active', settings.hudMode === mode);
+    });
     $id('setDebug').classList.toggle('active', !!settings.debug);
     const bp = BITE_PROFILE[playerGear.themeId] || { label: '-', waitMult: 1, trophyBias: 0 };
     const speed = bp.waitMult < 1 ? '입질 빠름' : (bp.waitMult > 1 ? '입질 느림' : '입질 보통');
@@ -265,6 +270,10 @@
     syncSettingsMenuUI();
   });
   $id('setHaptic').addEventListener('change', () => vibrate([30, 20, 60], 5, 0));
+  [['setHudGuide', 'guide'], ['setHudStd', 'std'], ['setHudMin', 'min']].forEach(([id, mode]) => {
+    if (!$id(id)) return;
+    $id(id).addEventListener('click', () => { settings.hudMode = mode; saveSettings(); applySettings(); syncSettingsMenuUI(); });
+  });
   $id('setLefty').addEventListener('click', () => { settings.lefty = !settings.lefty; saveSettings(); applySettings(); syncSettingsMenuUI(); });
   $id('setLowfx').addEventListener('click', () => {
     settings.lowfx = !settings.lowfx; saveSettings(); applySettings(); resize(); syncSettingsMenuUI();

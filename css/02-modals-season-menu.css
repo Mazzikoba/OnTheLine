@@ -780,11 +780,6 @@
     transform: translateY(-10px);
     pointer-events: none;
   }
-  #app.pre-entry .rival-target-bar {
-    opacity: 0;
-    transform: translateY(-8px);
-    pointer-events: none;
-  }
   #app.pre-entry .cast-dock {
     opacity: 0;
     transform: translate(-50%, 14px);
@@ -792,9 +787,6 @@
   }
   .top-hud {
     transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.34s, transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.34s;
-  }
-  .rival-target-bar {
-    transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.44s, transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.44s, border-color 0.2s ease;
   }
   .cast-dock {
     transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.48s, transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.48s;
