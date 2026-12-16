@@ -535,6 +535,8 @@
   </div>
   <div id="cafeLobby" class="cafe-lobby" data-theme="yeosu_dawn" aria-label="ON THE LINE 오션뷰 카페 로비">
     <canvas id="lobbyLifeCanvas" class="lobby-life-canvas" aria-hidden="true"></canvas>
+    <!-- 창밖 풍경·창틀 무대: 세로는 화면 그대로, 가로는 16:9 사진 비율을 유지한 채 화면을 덮음 (20번 낚시인 좌표가 사진 기준이 됨) -->
+    <div class="cafe-stage">
     <div class="cafe-shore-layer"></div>
     <canvas id="lobbyAnglerCanvas" class="lobby-angler-canvas" aria-hidden="true"></canvas>
     <div class="cafe-harbor-lights" aria-hidden="true">
@@ -546,15 +548,16 @@
       <span class="hb-dot hb-win hb-port" style="left:70.5%;top:63.5%;"></span>
       <span class="hb-dot hb-win hb-port" style="left:84.8%;top:63.9%;"></span>
       <!-- 가로(16:9) 방파제 등대 & 포구 마을 야간 불빛 -->
-      <span class="hb-dot hb-win hb-land" style="left:48.5%;top:77.8%;"></span>
-      <span class="hb-dot hb-win hb-land" style="left:54.2%;top:79.2%;"></span>
-      <span class="hb-dot hb-win hb-land" style="left:60.0%;top:80.5%;"></span>
-      <span class="hb-dot hb-win hb-land" style="left:81.5%;top:78.6%;"></span>
-      <span class="hb-dot hb-win hb-land" style="left:83.8%;top:80.2%;"></span>
+      <span class="hb-dot hb-win hb-land" style="left:17.4%;top:59.2%;"></span>
+      <span class="hb-dot hb-win hb-land" style="left:44.6%;top:61.6%;"></span>
+      <span class="hb-dot hb-win hb-land" style="left:57.6%;top:61.9%;"></span>
+      <span class="hb-dot hb-win hb-land" style="left:67.9%;top:60.6%;"></span>
+      <span class="hb-dot hb-win hb-land" style="left:79.3%;top:60.9%;"></span>
     </div>
     <div class="cafe-window-frame"></div>
     <div class="cafe-light-fx" aria-hidden="true"></div>
     <div class="cafe-lamp-glow" aria-hidden="true"><i class="lg l1"></i><i class="lg l2"></i><i class="lg l3"></i></div>
+    </div>
 
     <div class="cafe-top">
       <button type="button" class="cafe-profile-btn" id="btnCafeProfile">
